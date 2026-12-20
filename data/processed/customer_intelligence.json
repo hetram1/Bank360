@@ -1,0 +1,887 @@
+{
+  "total_records": 45211,
+  "total_conversions": 5289,
+  "overall_conversion_rate": 0.117,
+  "balance_threshold_eur": 1500.0,
+  "median_balance_eur": 448.0,
+  "pct_high_contact_fatigue": 0.2132,
+  "high_fatigue_records": 9641,
+  "high_fatigue_conversion_rate": 0.0735,
+  "low_touch_conversion_rate": 0.1319,
+  "segments": [
+    {
+      "segment": "Prior Converters (Warm)",
+      "code": "SEG-01",
+      "order": 1,
+      "color": "#0F766E",
+      "records": 1494,
+      "record_share": 0.033,
+      "conversions": 970,
+      "conversion_share": 0.1834,
+      "conversion_rate": 0.6493,
+      "conversion_ci_95": [
+        0.6247,
+        0.6731
+      ],
+      "lift_vs_avg": 5.55,
+      "median_balance_eur": 935.0,
+      "mean_balance_eur": 1963.3,
+      "q1_balance_eur": 306.2,
+      "q3_balance_eur": 2329.8,
+      "housing_loan_share": 0.3066,
+      "personal_loan_share": 0.0509,
+      "default_share": 0.0,
+      "avg_campaign_contacts": 1.81,
+      "avg_previous_contacts": 3.06,
+      "unknown_contact_share": 0.008,
+      "prior_contact_share": 1.0,
+      "engagement_approach": "High-touch Relationship Manager follow-up; confirm liquidity goals, tenure preference, and rollover suitability.",
+      "opportunities": "Historically highest conversion propensity; potential multi-tenure deposit laddering and relationship deepening.",
+      "limitations": "Prior success does not guarantee current investable surplus; no unique customer ID prevents deduplicating repeat households."
+    },
+    {
+      "segment": "Previously Engaged (Unconverted)",
+      "code": "SEG-02",
+      "order": 2,
+      "color": "#B45309",
+      "records": 6248,
+      "record_share": 0.1382,
+      "conversions": 893,
+      "conversion_share": 0.1688,
+      "conversion_rate": 0.1429,
+      "conversion_ci_95": [
+        0.1345,
+        0.1518
+      ],
+      "lift_vs_avg": 1.22,
+      "median_balance_eur": 643.0,
+      "mean_balance_eur": 1608.9,
+      "q1_balance_eur": 217.0,
+      "q3_balance_eur": 1778.0,
+      "housing_loan_share": 0.6799,
+      "personal_loan_share": 0.1428,
+      "default_share": 0.0,
+      "avg_campaign_contacts": 2.1,
+      "avg_previous_contacts": 3.21,
+      "unknown_contact_share": 0.0091,
+      "prior_contact_share": 1.0,
+      "engagement_approach": "Consultative discovery only if consent is active and cooling-off period elapsed; review reason for prior decline first.",
+      "opportunities": "Existing contact history reduces cold-start friction; offer flexible/liquid alternatives rather than repeating the same pitch.",
+      "limitations": "Repeated outbound calls to reluctant prospects erode trust and elevate complaint risk."
+    },
+    {
+      "segment": "High-Balance Debt-Free Savers",
+      "code": "SEG-03",
+      "order": 3,
+      "color": "#1E3A5F",
+      "records": 4033,
+      "record_share": 0.0892,
+      "conversions": 712,
+      "conversion_share": 0.1346,
+      "conversion_rate": 0.1765,
+      "conversion_ci_95": [
+        0.1651,
+        0.1886
+      ],
+      "lift_vs_avg": 1.51,
+      "median_balance_eur": 3234.0,
+      "mean_balance_eur": 4984.3,
+      "q1_balance_eur": 2167.0,
+      "q3_balance_eur": 5464.0,
+      "housing_loan_share": 0.0,
+      "personal_loan_share": 0.0,
+      "default_share": 0.0,
+      "avg_campaign_contacts": 2.86,
+      "avg_previous_contacts": 0.0,
+      "unknown_contact_share": 0.218,
+      "prior_contact_share": 0.0,
+      "engagement_approach": "Advisory financial-planning outreach comparing liquid buffers vs. term deposit lock-ins with clear penalty disclosures.",
+      "opportunities": "Above-Q3 observed balance (>= \u20ac1,500) with no recorded housing/personal loan or default; strong discovery priority.",
+      "limitations": "Average yearly balance is not verified investable cash; emergency-fund needs and external debts are unobserved."
+    },
+    {
+      "segment": "High-Balance Borrowers",
+      "code": "SEG-04",
+      "order": 4,
+      "color": "#3B5998",
+      "records": 4512,
+      "record_share": 0.0998,
+      "conversions": 368,
+      "conversion_share": 0.0696,
+      "conversion_rate": 0.0816,
+      "conversion_ci_95": [
+        0.0739,
+        0.0899
+      ],
+      "lift_vs_avg": 0.7,
+      "median_balance_eur": 2987.0,
+      "mean_balance_eur": 4281.2,
+      "q1_balance_eur": 2044.0,
+      "q3_balance_eur": 4903.2,
+      "housing_loan_share": 0.9167,
+      "personal_loan_share": 0.1981,
+      "default_share": 0.0,
+      "avg_campaign_contacts": 2.76,
+      "avg_previous_contacts": 0.0,
+      "unknown_contact_share": 0.418,
+      "prior_contact_share": 0.0002,
+      "engagement_approach": "Holistic balance-sheet conversation: compare net after-tax deposit yield against existing loan cost and prepayment options.",
+      "opportunities": "Dual-relationship records with meaningful balance plus active loan; suitable for bundled cash-management review.",
+      "limitations": "Loan interest rates, tenures, and balances are absent; pitching a deposit over loan prepayment can violate suitability."
+    },
+    {
+      "segment": "Mid-Balance New Prospects",
+      "code": "SEG-05",
+      "order": 5,
+      "color": "#64748B",
+      "records": 24783,
+      "record_share": 0.5482,
+      "conversions": 2112,
+      "conversion_share": 0.3993,
+      "conversion_rate": 0.0852,
+      "conversion_ci_95": [
+        0.0818,
+        0.0888
+      ],
+      "lift_vs_avg": 0.73,
+      "median_balance_eur": 293.0,
+      "mean_balance_eur": 415.3,
+      "q1_balance_eur": 69.0,
+      "q3_balance_eur": 660.0,
+      "housing_loan_share": 0.5403,
+      "personal_loan_share": 0.1629,
+      "default_share": 0.0,
+      "avg_campaign_contacts": 2.94,
+      "avg_previous_contacts": 0.0,
+      "unknown_contact_share": 0.3469,
+      "prior_contact_share": 0.0002,
+      "engagement_approach": "Low-cost digital awareness or capped outreach (max 1\u20132 attempts); escalate to RM only when model propensity and eligibility justify cost.",
+      "opportunities": "Largest pool of uncontacted records; efficient screening prevents wasting RM hours on low-probability cold calls.",
+      "limitations": "Broad heterogeneous pool (\u20ac0\u2013\u20ac1,499 balance, no prior campaign outcome); higher uncertainty in propensity scores."
+    },
+    {
+      "segment": "Credit-Stress / Review First",
+      "code": "SEG-06",
+      "order": 6,
+      "color": "#991B1B",
+      "records": 4141,
+      "record_share": 0.0916,
+      "conversions": 234,
+      "conversion_share": 0.0442,
+      "conversion_rate": 0.0565,
+      "conversion_ci_95": [
+        0.0499,
+        0.064
+      ],
+      "lift_vs_avg": 0.48,
+      "median_balance_eur": -202.0,
+      "mean_balance_eur": -266.9,
+      "q1_balance_eur": -398.0,
+      "q3_balance_eur": -57.0,
+      "housing_loan_share": 0.6998,
+      "personal_loan_share": 0.3246,
+      "default_share": 0.1968,
+      "avg_campaign_contacts": 2.97,
+      "avg_previous_contacts": 0.39,
+      "unknown_contact_share": 0.3837,
+      "prior_contact_share": 0.1232,
+      "engagement_approach": "Exclude from outbound term-deposit sales campaigns; route only to financial-health support or manual suitability review if initiated by customer.",
+      "opportunities": "No outbound FD pitch target \u2014 protects customer welfare and preserves RM capacity for appropriate segments.",
+      "limitations": "Negative average balance may reflect temporary overdraft timing; verify current account standing before permanent status changes."
+    }
+  ],
+  "poutcome_breakdown": [
+    {
+      "poutcome": "success",
+      "records": 1511,
+      "conversions": 978.0,
+      "conversion_rate": 0.6472534745201853,
+      "median_balance_eur": 920.0
+    },
+    {
+      "poutcome": "other",
+      "records": 1840,
+      "conversions": 307.0,
+      "conversion_rate": 0.16684782608695653,
+      "median_balance_eur": 570.0
+    },
+    {
+      "poutcome": "failure",
+      "records": 4901,
+      "conversions": 618.0,
+      "conversion_rate": 0.1260967149561314,
+      "median_balance_eur": 549.0
+    },
+    {
+      "poutcome": "unknown",
+      "records": 36959,
+      "conversions": 3386.0,
+      "conversion_rate": 0.09161503287426608,
+      "median_balance_eur": 414.0
+    }
+  ],
+  "balance_bands": [
+    {
+      "balance_band": "Negative (< \u20ac0)",
+      "records": 3766,
+      "conversions": 210.0,
+      "conversion_rate": 0.055762081784386616
+    },
+    {
+      "balance_band": "Zero (\u20ac0)",
+      "records": 3514,
+      "conversions": 292.0,
+      "conversion_rate": 0.08309618668184406
+    },
+    {
+      "balance_band": "\u20ac1 \u2013 \u20ac499",
+      "records": 16385,
+      "conversions": 1680.0,
+      "conversion_rate": 0.10253280439426304
+    },
+    {
+      "balance_band": "\u20ac500 \u2013 \u20ac1,499",
+      "records": 10651,
+      "conversions": 1329.0,
+      "conversion_rate": 0.12477701624260633
+    },
+    {
+      "balance_band": "\u20ac1,500 \u2013 \u20ac4,999",
+      "records": 8050,
+      "conversions": 1337.0,
+      "conversion_rate": 0.16608695652173913
+    },
+    {
+      "balance_band": "\u20ac5,000+",
+      "records": 2845,
+      "conversions": 441.0,
+      "conversion_rate": 0.15500878734622145
+    }
+  ],
+  "campaign_fatigue": [
+    {
+      "campaign_band": "1 contact",
+      "records": 17544,
+      "conversions": 2561.0,
+      "conversion_rate": 0.14597583219334245
+    },
+    {
+      "campaign_band": "2 contacts",
+      "records": 12505,
+      "conversions": 1401.0,
+      "conversion_rate": 0.11203518592562975
+    },
+    {
+      "campaign_band": "3 contacts",
+      "records": 5521,
+      "conversions": 618.0,
+      "conversion_rate": 0.11193624343416048
+    },
+    {
+      "campaign_band": "4\u20135 contacts",
+      "records": 5286,
+      "conversions": 456.0,
+      "conversion_rate": 0.08626560726447219
+    },
+    {
+      "campaign_band": "6\u201310 contacts",
+      "records": 3159,
+      "conversions": 206.0,
+      "conversion_rate": 0.0652105096549541
+    },
+    {
+      "campaign_band": "11+ contacts",
+      "records": 1196,
+      "conversions": 47.0,
+      "conversion_rate": 0.039297658862876256
+    }
+  ],
+  "contact_channels": [
+    {
+      "contact": "cellular",
+      "records": 29285,
+      "conversions": 4369.0,
+      "conversion_rate": 0.14918900460986853
+    },
+    {
+      "contact": "telephone",
+      "records": 2906,
+      "conversions": 390.0,
+      "conversion_rate": 0.13420509291121818
+    },
+    {
+      "contact": "unknown",
+      "records": 13020,
+      "conversions": 530.0,
+      "conversion_rate": 0.040706605222734255
+    }
+  ],
+  "loan_profiles": [
+    {
+      "loan_profile": "No Recorded Loan",
+      "records": 17204,
+      "conversions": 3135.0,
+      "conversion_rate": 0.18222506393861893,
+      "median_balance_eur": 580.0
+    },
+    {
+      "loan_profile": "Housing Loan Only",
+      "records": 20763,
+      "conversions": 1670.0,
+      "conversion_rate": 0.08043153686846795,
+      "median_balance_eur": 444.0
+    },
+    {
+      "loan_profile": "Personal Loan Only",
+      "records": 2877,
+      "conversions": 219.0,
+      "conversion_rate": 0.07612095933263817,
+      "median_balance_eur": 230.0
+    },
+    {
+      "loan_profile": "Housing + Personal Loan",
+      "records": 4367,
+      "conversions": 265.0,
+      "conversion_rate": 0.06068239065720174,
+      "median_balance_eur": 273.0
+    }
+  ],
+  "timeline": [
+    {
+      "month_block_id": 0,
+      "inferred_period": "2008-05",
+      "month": "may",
+      "records": 7957,
+      "conversions": 258.0,
+      "conversion_rate": 0.032424280507729046,
+      "prior_contact_share": 0.0,
+      "unknown_contact_share": 1.0,
+      "median_balance_eur": 322.0
+    },
+    {
+      "month_block_id": 1,
+      "inferred_period": "2008-06",
+      "month": "jun",
+      "records": 4486,
+      "conversions": 201.0,
+      "conversion_rate": 0.04480606330806955,
+      "prior_contact_share": 0.0,
+      "unknown_contact_share": 1.0,
+      "median_balance_eur": 580.0
+    },
+    {
+      "month_block_id": 2,
+      "inferred_period": "2008-07",
+      "month": "jul",
+      "records": 6380,
+      "conversions": 384.0,
+      "conversion_rate": 0.06018808777429467,
+      "prior_contact_share": 0.0,
+      "unknown_contact_share": 0.03683385579937304,
+      "median_balance_eur": 215.0
+    },
+    {
+      "month_block_id": 3,
+      "inferred_period": "2008-08",
+      "month": "aug",
+      "records": 5215,
+      "conversions": 288.0,
+      "conversion_rate": 0.055225311601150524,
+      "prior_contact_share": 0.0,
+      "unknown_contact_share": 0.0019175455417066154,
+      "median_balance_eur": 368.0
+    },
+    {
+      "month_block_id": 4,
+      "inferred_period": "2008-10",
+      "month": "oct",
+      "records": 80,
+      "conversions": 49.0,
+      "conversion_rate": 0.6125,
+      "prior_contact_share": 0.0875,
+      "unknown_contact_share": 0.325,
+      "median_balance_eur": 1300.0
+    },
+    {
+      "month_block_id": 5,
+      "inferred_period": "2008-11",
+      "month": "nov",
+      "records": 3598,
+      "conversions": 220.0,
+      "conversion_rate": 0.061145080600333516,
+      "prior_contact_share": 0.2537520844913841,
+      "unknown_contact_share": 0.013340744858254585,
+      "median_balance_eur": 1047.5
+    },
+    {
+      "month_block_id": 6,
+      "inferred_period": "2008-12",
+      "month": "dec",
+      "records": 13,
+      "conversions": 1.0,
+      "conversion_rate": 0.07692307692307693,
+      "prior_contact_share": 0.0,
+      "unknown_contact_share": 0.23076923076923078,
+      "median_balance_eur": 366.0
+    },
+    {
+      "month_block_id": 7,
+      "inferred_period": "2009-01",
+      "month": "jan",
+      "records": 1176,
+      "conversions": 38.0,
+      "conversion_rate": 0.03231292517006803,
+      "prior_contact_share": 0.3137755102040816,
+      "unknown_contact_share": 0.0,
+      "median_balance_eur": 392.5
+    },
+    {
+      "month_block_id": 8,
+      "inferred_period": "2009-02",
+      "month": "feb",
+      "records": 2296,
+      "conversions": 255.0,
+      "conversion_rate": 0.11106271777003485,
+      "prior_contact_share": 0.2922473867595819,
+      "unknown_contact_share": 0.0,
+      "median_balance_eur": 479.0
+    },
+    {
+      "month_block_id": 9,
+      "inferred_period": "2009-03",
+      "month": "mar",
+      "records": 258,
+      "conversions": 125.0,
+      "conversion_rate": 0.4844961240310077,
+      "prior_contact_share": 0.09302325581395349,
+      "unknown_contact_share": 0.0,
+      "median_balance_eur": 762.0
+    },
+    {
+      "month_block_id": 10,
+      "inferred_period": "2009-04",
+      "month": "apr",
+      "records": 2718,
+      "conversions": 451.0,
+      "conversion_rate": 0.1659308314937454,
+      "prior_contact_share": 0.36166298749080206,
+      "unknown_contact_share": 0.0,
+      "median_balance_eur": 630.0
+    },
+    {
+      "month_block_id": 11,
+      "inferred_period": "2009-05",
+      "month": "may",
+      "records": 5575,
+      "conversions": 533.0,
+      "conversion_rate": 0.09560538116591928,
+      "prior_contact_share": 0.42116591928251124,
+      "unknown_contact_share": 0.0,
+      "median_balance_eur": 342.0
+    },
+    {
+      "month_block_id": 12,
+      "inferred_period": "2009-06",
+      "month": "jun",
+      "records": 642,
+      "conversions": 241.0,
+      "conversion_rate": 0.37538940809968846,
+      "prior_contact_share": 0.30062305295950154,
+      "unknown_contact_share": 0.0,
+      "median_balance_eur": 914.5
+    },
+    {
+      "month_block_id": 13,
+      "inferred_period": "2009-07",
+      "month": "jul",
+      "records": 207,
+      "conversions": 76.0,
+      "conversion_rate": 0.3671497584541063,
+      "prior_contact_share": 0.25120772946859904,
+      "unknown_contact_share": 0.0,
+      "median_balance_eur": 980.0
+    },
+    {
+      "month_block_id": 14,
+      "inferred_period": "2009-08",
+      "month": "aug",
+      "records": 772,
+      "conversions": 264.0,
+      "conversion_rate": 0.34196891191709844,
+      "prior_contact_share": 0.45984455958549225,
+      "unknown_contact_share": 0.0,
+      "median_balance_eur": 785.0
+    },
+    {
+      "month_block_id": 15,
+      "inferred_period": "2009-09",
+      "month": "sep",
+      "records": 282,
+      "conversions": 123.0,
+      "conversion_rate": 0.43617021276595747,
+      "prior_contact_share": 0.4574468085106383,
+      "unknown_contact_share": 0.0070921985815602835,
+      "median_balance_eur": 923.0
+    },
+    {
+      "month_block_id": 16,
+      "inferred_period": "2009-10",
+      "month": "oct",
+      "records": 438,
+      "conversions": 184.0,
+      "conversion_rate": 0.4200913242009132,
+      "prior_contact_share": 0.4292237442922374,
+      "unknown_contact_share": 0.0,
+      "median_balance_eur": 953.0
+    },
+    {
+      "month_block_id": 17,
+      "inferred_period": "2009-11",
+      "month": "nov",
+      "records": 297,
+      "conversions": 147.0,
+      "conversion_rate": 0.494949494949495,
+      "prior_contact_share": 0.6127946127946128,
+      "unknown_contact_share": 0.006734006734006734,
+      "median_balance_eur": 1234.0
+    },
+    {
+      "month_block_id": 18,
+      "inferred_period": "2009-12",
+      "month": "dec",
+      "records": 201,
+      "conversions": 99.0,
+      "conversion_rate": 0.4925373134328358,
+      "prior_contact_share": 0.5870646766169154,
+      "unknown_contact_share": 0.0,
+      "median_balance_eur": 925.0
+    },
+    {
+      "month_block_id": 19,
+      "inferred_period": "2010-01",
+      "month": "jan",
+      "records": 227,
+      "conversions": 104.0,
+      "conversion_rate": 0.4581497797356828,
+      "prior_contact_share": 0.5682819383259912,
+      "unknown_contact_share": 0.039647577092511016,
+      "median_balance_eur": 831.0
+    },
+    {
+      "month_block_id": 20,
+      "inferred_period": "2010-02",
+      "month": "feb",
+      "records": 353,
+      "conversions": 186.0,
+      "conversion_rate": 0.5269121813031161,
+      "prior_contact_share": 0.71671388101983,
+      "unknown_contact_share": 0.036827195467422094,
+      "median_balance_eur": 775.0
+    },
+    {
+      "month_block_id": 21,
+      "inferred_period": "2010-03",
+      "month": "mar",
+      "records": 219,
+      "conversions": 123.0,
+      "conversion_rate": 0.5616438356164384,
+      "prior_contact_share": 0.680365296803653,
+      "unknown_contact_share": 0.0319634703196347,
+      "median_balance_eur": 1205.0
+    },
+    {
+      "month_block_id": 22,
+      "inferred_period": "2010-04",
+      "month": "apr",
+      "records": 214,
+      "conversions": 126.0,
+      "conversion_rate": 0.5887850467289719,
+      "prior_contact_share": 0.6308411214953271,
+      "unknown_contact_share": 0.028037383177570093,
+      "median_balance_eur": 881.5
+    },
+    {
+      "month_block_id": 23,
+      "inferred_period": "2010-05",
+      "month": "may",
+      "records": 234,
+      "conversions": 134.0,
+      "conversion_rate": 0.5726495726495726,
+      "prior_contact_share": 0.7094017094017094,
+      "unknown_contact_share": 0.07692307692307693,
+      "median_balance_eur": 796.5
+    },
+    {
+      "month_block_id": 24,
+      "inferred_period": "2010-06",
+      "month": "jun",
+      "records": 213,
+      "conversions": 104.0,
+      "conversion_rate": 0.48826291079812206,
+      "prior_contact_share": 0.6009389671361502,
+      "unknown_contact_share": 0.215962441314554,
+      "median_balance_eur": 825.0
+    },
+    {
+      "month_block_id": 25,
+      "inferred_period": "2010-07",
+      "month": "jul",
+      "records": 308,
+      "conversions": 167.0,
+      "conversion_rate": 0.5422077922077922,
+      "prior_contact_share": 0.6558441558441559,
+      "unknown_contact_share": 0.1331168831168831,
+      "median_balance_eur": 819.5
+    },
+    {
+      "month_block_id": 26,
+      "inferred_period": "2010-08",
+      "month": "aug",
+      "records": 260,
+      "conversions": 136.0,
+      "conversion_rate": 0.5230769230769231,
+      "prior_contact_share": 0.6730769230769231,
+      "unknown_contact_share": 0.1576923076923077,
+      "median_balance_eur": 713.5
+    },
+    {
+      "month_block_id": 27,
+      "inferred_period": "2010-09",
+      "month": "sep",
+      "records": 297,
+      "conversions": 146.0,
+      "conversion_rate": 0.49158249158249157,
+      "prior_contact_share": 0.6195286195286195,
+      "unknown_contact_share": 0.15151515151515152,
+      "median_balance_eur": 852.0
+    },
+    {
+      "month_block_id": 28,
+      "inferred_period": "2010-10",
+      "month": "oct",
+      "records": 220,
+      "conversions": 90.0,
+      "conversion_rate": 0.4090909090909091,
+      "prior_contact_share": 0.6545454545454545,
+      "unknown_contact_share": 0.10909090909090909,
+      "median_balance_eur": 841.5
+    },
+    {
+      "month_block_id": 29,
+      "inferred_period": "2010-11",
+      "month": "nov",
+      "records": 75,
+      "conversions": 36.0,
+      "conversion_rate": 0.48,
+      "prior_contact_share": 0.7333333333333333,
+      "unknown_contact_share": 0.013333333333333334,
+      "median_balance_eur": 765.0
+    }
+  ],
+  "job_descriptive": [
+    {
+      "job": "blue-collar",
+      "records": 9732,
+      "conversions": 708.0,
+      "conversion_rate": 0.07274969173859433,
+      "median_balance_eur": 388.0
+    },
+    {
+      "job": "management",
+      "records": 9458,
+      "conversions": 1301.0,
+      "conversion_rate": 0.13755550856417847,
+      "median_balance_eur": 572.0
+    },
+    {
+      "job": "technician",
+      "records": 7597,
+      "conversions": 840.0,
+      "conversion_rate": 0.11056996182703699,
+      "median_balance_eur": 421.0
+    },
+    {
+      "job": "admin.",
+      "records": 5171,
+      "conversions": 631.0,
+      "conversion_rate": 0.12202668729452718,
+      "median_balance_eur": 396.0
+    },
+    {
+      "job": "services",
+      "records": 4154,
+      "conversions": 369.0,
+      "conversion_rate": 0.08883004333172845,
+      "median_balance_eur": 339.5
+    },
+    {
+      "job": "retired",
+      "records": 2264,
+      "conversions": 516.0,
+      "conversion_rate": 0.22791519434628976,
+      "median_balance_eur": 787.0
+    },
+    {
+      "job": "self-employed",
+      "records": 1579,
+      "conversions": 187.0,
+      "conversion_rate": 0.11842938568714376,
+      "median_balance_eur": 526.0
+    },
+    {
+      "job": "entrepreneur",
+      "records": 1487,
+      "conversions": 123.0,
+      "conversion_rate": 0.08271687962340282,
+      "median_balance_eur": 352.0
+    },
+    {
+      "job": "unemployed",
+      "records": 1303,
+      "conversions": 202.0,
+      "conversion_rate": 0.15502686108979277,
+      "median_balance_eur": 529.0
+    },
+    {
+      "job": "housemaid",
+      "records": 1240,
+      "conversions": 109.0,
+      "conversion_rate": 0.08790322580645162,
+      "median_balance_eur": 406.0
+    },
+    {
+      "job": "student",
+      "records": 938,
+      "conversions": 269.0,
+      "conversion_rate": 0.2867803837953092,
+      "median_balance_eur": 502.0
+    },
+    {
+      "job": "unknown",
+      "records": 288,
+      "conversions": 34.0,
+      "conversion_rate": 0.11805555555555555,
+      "median_balance_eur": 677.0
+    }
+  ],
+  "segment_regime_stability": [
+    {
+      "segment": "Credit-Stress / Review First",
+      "regime": "Wave 1 (2008-05 to 2009-04)",
+      "records": 3443,
+      "conversion_rate": 0.047051989544002325
+    },
+    {
+      "segment": "Credit-Stress / Review First",
+      "regime": "Wave 2 (2009-05 to 2010-11)",
+      "records": 698,
+      "conversion_rate": 0.10315186246418338
+    },
+    {
+      "segment": "High-Balance Borrowers",
+      "regime": "Wave 1 (2008-05 to 2009-04)",
+      "records": 3905,
+      "conversion_rate": 0.06709346991037132
+    },
+    {
+      "segment": "High-Balance Borrowers",
+      "regime": "Wave 2 (2009-05 to 2010-11)",
+      "records": 607,
+      "conversion_rate": 0.17462932454695224
+    },
+    {
+      "segment": "High-Balance Debt-Free Savers",
+      "regime": "Wave 1 (2008-05 to 2009-04)",
+      "records": 3153,
+      "conversion_rate": 0.11290834126228988
+    },
+    {
+      "segment": "High-Balance Debt-Free Savers",
+      "regime": "Wave 2 (2009-05 to 2010-11)",
+      "records": 880,
+      "conversion_rate": 0.40454545454545454
+    },
+    {
+      "segment": "Mid-Balance New Prospects",
+      "regime": "Wave 1 (2008-05 to 2009-04)",
+      "records": 20917,
+      "conversion_rate": 0.06162451594396902
+    },
+    {
+      "segment": "Mid-Balance New Prospects",
+      "regime": "Wave 2 (2009-05 to 2010-11)",
+      "records": 3866,
+      "conversion_rate": 0.21288153129849974
+    },
+    {
+      "segment": "Previously Engaged (Unconverted)",
+      "regime": "Wave 1 (2008-05 to 2009-04)",
+      "records": 2612,
+      "conversion_rate": 0.057044410413476264
+    },
+    {
+      "segment": "Previously Engaged (Unconverted)",
+      "regime": "Wave 2 (2009-05 to 2010-11)",
+      "records": 3636,
+      "conversion_rate": 0.20462046204620463
+    },
+    {
+      "segment": "Prior Converters (Warm)",
+      "regime": "Wave 1 (2008-05 to 2009-04)",
+      "records": 147,
+      "conversion_rate": 0.35374149659863946
+    },
+    {
+      "segment": "Prior Converters (Warm)",
+      "regime": "Wave 2 (2009-05 to 2010-11)",
+      "records": 1347,
+      "conversion_rate": 0.6815144766146993
+    }
+  ],
+  "clustering_diagnostic": {
+    "features_used": [
+      "log_balance",
+      "has_housing",
+      "has_loan",
+      "was_prev_contacted",
+      "log_previous"
+    ],
+    "sample_size": 10000,
+    "candidates": [
+      {
+        "k": 3,
+        "silhouette": 0.4893,
+        "inertia": 23139.1
+      },
+      {
+        "k": 4,
+        "silhouette": 0.5386,
+        "inertia": 16223.9
+      },
+      {
+        "k": 5,
+        "silhouette": 0.589,
+        "inertia": 12408.8
+      },
+      {
+        "k": 6,
+        "silhouette": 0.59,
+        "inertia": 10631.7
+      },
+      {
+        "k": 7,
+        "silhouette": 0.6071,
+        "inertia": 9120.5
+      }
+    ],
+    "best_k": 7,
+    "best_silhouette": 0.6071,
+    "decision": "Unsupervised K-Means clusters primarily separate binary flags (prior contact / loans) rather than yielding compact continuous banking personas. Bank360 adopts the 6 MECE business-rule segments as primary because they are directly auditable, non-discriminatory, aligned with customer-protection rules, and operational for relationship managers."
+  },
+  "caveats": [
+    "All conversion metrics are observed historical associations across 45,211 Portuguese campaign records, not causal uplift.",
+    "Higher conversion in later month blocks (2009-06 to 2010-11) reflects tighter targeting and changing macroeconomic conditions \u2014 not solely segment attributes.",
+    "Occupation and demographic summaries are descriptive only; Bank360 segment policies exclude protected-attribute targeting.",
+    "Campaign contact count ('campaign') reflects total attempts during the wave; lower conversion at 6+ contacts reflects both persistence on reluctant leads and potential contact fatigue."
+  ]
+}

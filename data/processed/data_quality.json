@@ -1,0 +1,74 @@
+{
+  "generated_at_utc": "2026-12-20T12:21:17.862480+00:00",
+  "primary_dataset": {
+    "name": "UCI Bank Marketing (bank-full.csv)",
+    "source_url": "https://archive.ics.uci.edu/dataset/222/bank+marketing",
+    "doi": "10.24432/C5K306",
+    "sha256": "d1513ec63b385506f7cfce9f2c5caa9fe99e7ba4e8c3fa264b3aaf0f849ed32d",
+    "rows": 45211,
+    "columns": 17,
+    "positives": 5289,
+    "base_conversion_rate": 0.11698480458295547,
+    "exact_duplicates_all_cols": 0,
+    "exact_duplicates_excl_duration": 16,
+    "null_cells": 0,
+    "unknown_value_counts": {
+      "job": 288,
+      "marital": 0,
+      "education": 1857,
+      "default": 0,
+      "housing": 0,
+      "loan": 0,
+      "contact": 13020,
+      "poutcome": 36959
+    },
+    "not_previously_contacted_count": 36954,
+    "not_previously_contacted_pct": 0.8173674548229414,
+    "negative_balance_count": 3766,
+    "zero_balance_count": 3514,
+    "balance_eur_quantiles": {
+      "0.0": -8019.0,
+      "0.05": -172.0,
+      "0.25": 72.0,
+      "0.5": 448.0,
+      "0.75": 1428.0,
+      "0.95": 5768.0,
+      "0.99": 13164.900000000001,
+      "1.0": 102127.0
+    },
+    "age_range": [
+      18,
+      95
+    ],
+    "month_blocks": 30,
+    "inferred_periods": [
+      "2008-05",
+      "2010-11"
+    ],
+    "limitations": [
+      "Historical Portuguese banking telemarketing campaigns (May 2008 \u2013 Nov 2010), not Indian or ICICI Bank customers.",
+      "No unique customer identifier exists; repeated records cannot be deduplicated to unique households.",
+      "Actual subscribed term deposit principal amounts are not observed in the dataset.",
+      "Balance represents average yearly balance in EUR and cannot be assumed to equal investable surplus.",
+      "Year is inferred solely from sequential month rollovers in the date-ordered file.",
+      "Call duration is excluded from all predictive models because it is unknown prior to dialing."
+    ]
+  },
+  "secondary_benchmark": {
+    "name": "UCI Bank Marketing Additional (bank-additional-full.csv)",
+    "sha256": "74adfc578bf77a7ff4bb1ba4a9f8709d9e3c6907342959c2c8416847e0afb4d8",
+    "rows": 41188,
+    "columns": 21,
+    "positives": 4640,
+    "base_conversion_rate": 0.11265417111780131,
+    "exact_duplicates_all_cols": 12,
+    "exact_duplicates_excl_duration": 1784,
+    "not_previously_contacted_pct": 0.9632174419733903,
+    "selection_rationale": "bank-full.csv is selected as the primary platform dataset because it contains account balance (EUR), larger sample size (45,211 vs 41,188), far fewer duplicate rows excluding duration (16 vs 1,784), and higher historical re-contact coverage (18.3% vs 3.7%). bank-additional-full.csv is retained strictly as an independent macro-context benchmark and is never merged with bank-full.csv."
+  },
+  "raw_indian_files_sha256": {
+    "economic_survey_tab3_1.xlsx": "f3b381ff5318f62f356531c2c94eda0c661967414a981789b8446fad95157885",
+    "economic_survey_tab3_2.xlsx": "4cb4afc384dd4e4e8d4f5a0606a437644e032a8c209596eb17247c185310e232",
+    "economic_survey_tab3_3.xlsx": "123cadd800f164fa3b4984a0ae9eaba5f53391a1f61410cfbaa9269b50a06373"
+  }
+}
