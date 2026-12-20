@@ -1,39 +1,31 @@
 import React, { useEffect, useState } from 'react'
-import {
-  LayoutDashboard,
-  Users,
-  TrendingUp,
-  Sliders,
-  Landmark,
-  ShieldCheck,
-  Menu,
-  X,
-} from 'lucide-react'
-import { LoadingPanel } from './components/UI'
-import { ExecutiveOverview } from './pages/ExecutiveOverview'
-import { CustomerIntelligence } from './pages/CustomerIntelligence'
-import { SalesIntelligence } from './pages/SalesIntelligence'
-import { StrategyOptimizer } from './pages/StrategyOptimizer'
-import { IndianMarkets } from './pages/IndianMarkets'
+import { BarChart3, BookOpen, Globe2, LayoutGrid, Menu, Target, Users, X } from 'lucide-react'
+import { MethodologyDrawer } from './components/MethodologyDrawer'
+import { PageLoader } from './components/UI'
+import { CampaignPlanner } from './pages/CampaignPlanner'
+import { Customers } from './pages/Customers'
+import { MarketInsights } from './pages/MarketInsights'
+import { Overview } from './pages/Overview'
 import { fetchJson } from './utils/api'
 
-type TabId = 'overview' | 'customers' | 'sales' | 'optimizer' | 'markets'
+type TabId = 'overview' | 'customers' | 'planner' | 'markets'
 
-const NAV_ITEMS: { id: TabId; label: string; sub: string; icon: React.ComponentType<any> }[] = [
-  { id: 'overview', label: 'Executive Overview', sub: 'Summary & evidence map', icon: LayoutDashboard },
-  { id: 'customers', label: 'Customer Intelligence', sub: 'Segments & lead explorer', icon: Users },
-  { id: 'sales', label: 'Sales Intelligence', sub: 'Models, lift & calibration', icon: TrendingUp },
-  { id: 'optimizer', label: 'Strategy Optimizer', sub: 'Virtual Bank Manager', icon: Sliders },
-  { id: 'markets', label: 'Indian Market Intel', sub: 'RBI BSR & ICICI FY26', icon: Landmark },
+const NAV_ITEMS: { id: TabId; label: string; icon: React.ComponentType<any> }[] = [
+  { id: 'overview', label: 'Overview', icon: LayoutGrid },
+  { id: 'customers', label: 'Customers', icon: Users },
+  { id: 'planner', label: 'Campaign Planner', icon: Target },
+  { id: 'markets', label: 'Market Insights', icon: Globe2 },
 ]
 
 export default function App() {
   const [tab, setTab] = useState<TabId>('overview')
-  const [mobileNav, setMobileNav] = useState(false)
+  const [mobileOpen, setMobileOpen] = useState(false)
+  const [methodOpen, setMethodOpen] = useState(false)
   const [overview, setOverview] = useState<any | null>(null)
   const [customers, setCustomers] = useState<any | null>(null)
   const [sales, setSales] = useState<any | null>(null)
   const [markets, setMarkets] = useState<any | null>(null)
+  const [quality, setQuality] = useState<any | null>(null)
   const [policy, setPolicy] = useState<any | null>(null)
   const [error, setError] = useState<string | null>(null)
 
@@ -43,48 +35,43 @@ export default function App() {
       fetchJson<any>('/api/customer-intelligence'),
       fetchJson<any>('/api/sales-intelligence'),
       fetchJson<any>('/api/indian-markets'),
+      fetchJson<any>('/api/data-quality'),
       fetchJson<any>('/api/policy-framework'),
     ])
-      .then(([ov, ci, sm, im, pf]) => {
+      .then(([ov, ci, sm, im, dq, pf]) => {
         setOverview(ov)
         setCustomers(ci)
         setSales(sm)
         setMarkets(im)
+        setQuality(dq)
         setPolicy(pf)
       })
       .catch((e) => setError(String(e)))
   }, [])
 
-  const activeNav = NAV_ITEMS.find((n) => n.id === tab)!
+  const ready = overview && customers && sales && markets && policy
 
   return (
-    <div className="min-h-screen flex bg-[#F4F6F9]">
-      {/* Deep Navy Enterprise Sidebar */}
+    <div className="min-h-screen flex bg-[#F8FAFC] text-[#0F172A]">
+      {/* Refined Light Sidebar — Stripe / Ramp / Mercury aesthetic */}
       <aside
-        className={`fixed inset-y-0 left-0 z-40 w-[252px] shrink-0 bg-[#0C1B33] text-slate-200 flex flex-col transition-transform lg:static lg:translate-x-0 ${
-          mobileNav ? 'translate-x-0' : '-translate-x-full'
+        className={`fixed inset-y-0 left-0 z-40 w-[232px] shrink-0 border-r border-[#E5E7EB] bg-white flex flex-col transition-transform lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 ${
+          mobileOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
-        <div className="flex items-center justify-between px-5 py-5 border-b border-white/10">
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-md bg-amber-600 font-mono text-[15px] font-bold text-white shadow">
-              B3
+        <div className="flex items-center justify-between px-5 py-5">
+          <button onClick={() => setTab('overview')} className="flex items-center gap-2.5 cursor-pointer">
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#047857] text-white">
+              <BarChart3 className="h-4 w-4" />
             </div>
-            <div>
-              <div className="text-[16px] font-bold tracking-[-0.02em] text-white leading-none">
-                Bank<span className="text-amber-400">360</span>
-              </div>
-              <div className="mt-1 text-[10px] tracking-[0.04em] text-slate-400 uppercase">
-                Decision Intelligence
-              </div>
-            </div>
-          </div>
-          <button onClick={() => setMobileNav(false)} className="lg:hidden text-slate-400 hover:text-white">
+            <span className="text-[17px] font-semibold tracking-[-0.025em] text-[#0F172A]">Bank360</span>
+          </button>
+          <button onClick={() => setMobileOpen(false)} className="lg:hidden rounded p-1 text-slate-400 hover:text-slate-700">
             <X className="h-5 w-5" />
           </button>
         </div>
 
-        <nav className="flex-1 px-3 py-4 space-y-1">
+        <nav className="flex-1 px-3 py-2 space-y-1">
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon
             const active = tab === item.id
@@ -93,83 +80,80 @@ export default function App() {
                 key={item.id}
                 onClick={() => {
                   setTab(item.id)
-                  setMobileNav(false)
+                  setMobileOpen(false)
                 }}
-                className={`group flex w-full items-center gap-3 rounded-md px-3 py-2.5 text-left transition cursor-pointer relative ${
+                className={`flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-[13.5px] font-medium transition cursor-pointer ${
                   active
-                    ? 'bg-[#142747] text-white'
-                    : 'text-slate-300 hover:bg-white/5 hover:text-white'
+                    ? 'bg-[#F1F5F9] text-[#0F172A]'
+                    : 'text-[#64748B] hover:bg-[#F8FAFC] hover:text-[#0F172A]'
                 }`}
               >
-                {active && <span className="absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-r bg-amber-500" />}
-                <Icon className={`h-4 w-4 shrink-0 ${active ? 'text-amber-400' : 'text-slate-400 group-hover:text-slate-200'}`} />
-                <div className="min-w-0">
-                  <div className="text-[12.5px] font-semibold leading-tight flex items-center gap-1.5">
-                    {item.label}
-                    {item.id === 'optimizer' && (
-                      <span className="rounded bg-amber-500/20 px-1.5 py-0.5 text-[9px] font-bold uppercase text-amber-300">Core</span>
-                    )}
-                  </div>
-                  <div className="text-[10.5px] text-slate-400 leading-tight mt-0.5">{item.sub}</div>
-                </div>
+                <Icon className={`h-4 w-4 shrink-0 ${active ? 'text-[#047857]' : 'text-[#94A3B8]'}`} />
+                <span>{item.label}</span>
               </button>
             )
           })}
         </nav>
 
-        <div className="border-t border-white/10 p-4 text-[10.5px] leading-relaxed text-slate-400">
-          <div className="flex items-center gap-1.5 font-semibold text-slate-200 mb-1">
-            <ShieldCheck className="h-3.5 w-3.5 text-amber-400" />
-            Governance Notice
-          </div>
-          Acquire Smarter. Serve Better. Grow Responsibly. Independent public-data research tool — not an official app of any bank.
+        {/* Quiet unobtrusive footer link to Data & Methodology */}
+        <div className="border-t border-[#F1F5F9] p-3">
+          <button
+            onClick={() => setMethodOpen(true)}
+            className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-[12.5px] font-medium text-[#64748B] transition hover:bg-[#F8FAFC] hover:text-[#0F172A] cursor-pointer"
+          >
+            <BookOpen className="h-4 w-4 text-[#94A3B8]" />
+            Data &amp; Methodology
+          </button>
+          <p className="mt-2 px-3 text-[11px] leading-snug text-[#94A3B8]">
+            Independent public-data research tool. Not affiliated with any bank.
+          </p>
         </div>
       </aside>
 
-      {/* Main Content Area */}
+      {/* Main Content */}
       <div className="flex-1 min-w-0 flex flex-col">
-        <header className="sticky top-0 z-30 flex items-center justify-between border-b border-[#E2E8F0] bg-white/95 backdrop-blur px-6 py-3.5">
-          <div className="flex items-center gap-3">
-            <button onClick={() => setMobileNav(true)} className="lg:hidden rounded p-1.5 text-slate-600 hover:bg-slate-100">
+        {/* Mobile header only */}
+        <div className="lg:hidden sticky top-0 z-30 flex items-center justify-between border-b border-[#E5E7EB] bg-white px-4 py-3">
+          <div className="flex items-center gap-2.5">
+            <button onClick={() => setMobileOpen(true)} className="rounded p-1 text-slate-600 hover:bg-slate-100">
               <Menu className="h-5 w-5" />
             </button>
-            <div>
-              <h1 className="text-[17px] font-semibold tracking-[-0.015em] text-[#0F2342] leading-tight">
-                {activeNav.label}
-              </h1>
-              <p className="text-[11.5px] text-slate-500">
-                Acquire Smarter. Serve Better. Grow Responsibly.
-              </p>
-            </div>
+            <span className="text-[15px] font-semibold text-[#0F172A]">Bank360</span>
           </div>
-          <div className="hidden sm:flex items-center gap-2 text-[11px] font-medium text-slate-600">
-            <span className="inline-flex items-center gap-1.5 rounded-sm border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 py-1">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#0F766E]" />
-              Offline Public-Data Engine
-            </span>
-          </div>
-        </header>
+          <button onClick={() => setMethodOpen(true)} className="text-[12px] font-medium text-[#64748B]">
+            Sources
+          </button>
+        </div>
 
-        <main className="flex-1 p-5 lg:p-6 max-w-[1440px] w-full mx-auto">
+        <main className="flex-1 w-full max-w-[1360px] mx-auto px-6 py-8 lg:px-10">
           {error && (
-            <div className="mb-4 rounded-md border border-red-200 bg-red-50 p-4 text-[13px] text-red-800">
-              Unable to load Bank360 API: {error}. Ensure the FastAPI server is running on port 8000.
+            <div className="mb-6 rounded-xl border border-rose-200 bg-rose-50 p-4 text-[13px] text-rose-800">
+              Unable to reach Bank360 API: {error}
             </div>
           )}
 
-          {!overview || !customers || !sales || !markets || !policy ? (
-            <LoadingPanel label="Loading Bank360 analytical store…" />
+          {!ready ? (
+            <PageLoader />
           ) : (
             <>
-              {tab === 'overview' && <ExecutiveOverview data={overview} onNavigate={(t) => setTab(t as TabId)} />}
-              {tab === 'customers' && <CustomerIntelligence data={customers} />}
-              {tab === 'sales' && <SalesIntelligence data={sales} />}
-              {tab === 'optimizer' && <StrategyOptimizer policyPillars={policy.pillars} />}
-              {tab === 'markets' && <IndianMarkets data={markets} />}
+              {tab === 'overview' && (
+                <Overview data={overview} onNavigate={setTab} onOpenMethodology={() => setMethodOpen(true)} />
+              )}
+              {tab === 'customers' && <Customers data={customers} />}
+              {tab === 'planner' && <CampaignPlanner />}
+              {tab === 'markets' && <MarketInsights data={markets} />}
             </>
           )}
         </main>
       </div>
+
+      <MethodologyDrawer
+        open={methodOpen}
+        onClose={() => setMethodOpen(false)}
+        sales={sales}
+        quality={quality}
+        policy={policy}
+      />
     </div>
   )
 }

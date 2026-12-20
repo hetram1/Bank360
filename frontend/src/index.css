@@ -1,32 +1,28 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Inter", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-
-  --color-navy-950: #091529;
-  --color-navy-900: #0C1B33;
-  --color-navy-800: #13284A;
-  --color-navy-700: #1E3A5F;
-  --color-navy-600: #2B5486;
-
-  --color-amber-700: #B45309;
-  --color-amber-600: #D97706;
-  --color-amber-100: #FEF3C7;
-  --color-amber-50: #FFFBEB;
-
-  --color-surface: #F4F6F9;
-  --color-card: #FFFFFF;
-  --color-border: #E2E8F0;
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --color-ink: #0f172a;
+  --color-ink-secondary: #475569;
+  --color-ink-muted: #64748b;
+  --color-canvas: #f8fafc;
+  --color-surface: #ffffff;
+  --color-line: #e5e7eb;
+  --color-line-subtle: #f1f5f9;
+  --color-accent: #047857;
+  --color-accent-hover: #065f46;
+  --color-accent-soft: #ecfdf5;
 }
 
 @layer base {
   html,
   body {
     font-family: var(--font-sans);
-    background-color: #f4f6f9;
+    background-color: #f8fafc;
     color: #0f172a;
     margin: 0;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
 
   .tabular-nums {
@@ -34,48 +30,58 @@
   }
 }
 
-/* Crisp enterprise scrollbar */
+/* Subtle refined scrollbars */
 ::-webkit-scrollbar {
-  width: 7px;
-  height: 7px;
+  width: 6px;
+  height: 6px;
 }
 ::-webkit-scrollbar-track {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
+  background: #d1d5db;
   border-radius: 999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
+  background: #9ca3af;
 }
 
-/* Sleek range slider styling */
-input[type="range"].bank-slider {
+/* Clean hairline range control (paired with numeric inputs) */
+input[type="range"].clean-slider {
   -webkit-appearance: none;
   appearance: none;
-  height: 5px;
+  height: 3px;
   border-radius: 999px;
-  background: #dbe3ec;
+  background: #e2e8f0;
   outline: none;
 }
-input[type="range"].bank-slider::-webkit-slider-thumb {
+input[type="range"].clean-slider::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
-  width: 15px;
-  height: 15px;
+  width: 14px;
+  height: 14px;
   border-radius: 999px;
-  background: #0f2342;
+  background: #047857;
   border: 2px solid #ffffff;
-  box-shadow: 0 1px 3px rgba(15, 35, 66, 0.35);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.25);
   cursor: pointer;
 }
-input[type="range"].bank-slider::-moz-range-thumb {
-  width: 15px;
-  height: 15px;
+input[type="range"].clean-slider::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
   border-radius: 999px;
-  background: #0f2342;
+  background: #047857;
   border: 2px solid #ffffff;
-  box-shadow: 0 1px 3px rgba(15, 35, 66, 0.35);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.25);
   cursor: pointer;
+}
+
+/* Remove number spinner arrows for crisp financial inputs */
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+input[type="number"] {
+  -moz-appearance: textfield;
 }

@@ -1,76 +1,106 @@
 import React from 'react'
 
-export const Badge: React.FC<{
+export const Pill: React.FC<{
   children: React.ReactNode
-  tone?: 'navy' | 'teal' | 'amber' | 'crimson' | 'slate'
+  tone?: 'neutral' | 'emerald' | 'amber' | 'rose'
   className?: string
-}> = ({ children, tone = 'slate', className = '' }) => {
-  const styles = {
-    navy: 'bg-[#0F2342]/10 text-[#0F2342] border-[#0F2342]/20',
-    teal: 'bg-[#0F766E]/10 text-[#0F766E] border-[#0F766E]/25',
-    amber: 'bg-[#B45309]/10 text-[#92400E] border-[#D97706]/30',
-    crimson: 'bg-[#991B1B]/10 text-[#991B1B] border-[#991B1B]/25',
-    slate: 'bg-slate-100 text-slate-600 border-slate-200',
+}> = ({ children, tone = 'neutral', className = '' }) => {
+  const cls = {
+    neutral: 'bg-slate-100 text-slate-600',
+    emerald: 'bg-emerald-50 text-emerald-800',
+    amber: 'bg-amber-50 text-amber-800',
+    rose: 'bg-rose-50 text-rose-800',
   }[tone]
   return (
     <span
-      className={`inline-flex items-center gap-1 whitespace-nowrap shrink-0 rounded-sm border px-2 py-0.5 text-[11px] font-medium tracking-wide ${styles} ${className}`}
+      className={`inline-flex items-center gap-1 whitespace-nowrap shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-medium ${cls} ${className}`}
     >
       {children}
     </span>
   )
 }
 
-export const SectionCard: React.FC<{
+/** Calm, border-light content surface (avoid nested card clutter). */
+export const Panel: React.FC<{
   title?: string
-  subtitle?: string
-  right?: React.ReactNode
+  description?: string
+  action?: React.ReactNode
   children: React.ReactNode
   className?: string
   bodyClassName?: string
-}> = ({ title, subtitle, right, children, className = '', bodyClassName = 'p-5' }) => (
-  <section className={`rounded-md border border-[#E2E8F0] bg-white ${className}`}>
-    {(title || right) && (
-      <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#EEF2F6] px-5 py-3.5">
+}> = ({ title, description, action, children, className = '', bodyClassName = 'p-6' }) => (
+  <section className={`rounded-xl border border-[#E5E7EB] bg-white ${className}`}>
+    {(title || action) && (
+      <div className="flex flex-wrap items-center justify-between gap-3 px-6 pt-5 pb-1">
         <div>
-          {title && <h3 className="text-[14px] font-semibold tracking-[-0.01em] text-[#0F2342]">{title}</h3>}
-          {subtitle && <p className="mt-0.5 text-[12px] text-slate-500">{subtitle}</p>}
+          {title && <h2 className="text-[15px] font-semibold tracking-[-0.015em] text-[#0F172A]">{title}</h2>}
+          {description && <p className="mt-0.5 text-[13px] text-[#64748B]">{description}</p>}
         </div>
-        {right && <div className="flex items-center gap-2">{right}</div>}
+        {action && <div className="flex items-center gap-2">{action}</div>}
       </div>
     )}
     <div className={bodyClassName}>{children}</div>
   </section>
 )
 
-export const KpiTile: React.FC<{
+/** Flat metric block — sits cleanly inside a horizontal hairline strip, NOT heavy boxed cards. */
+export const MetricStat: React.FC<{
   label: string
   value: string
-  sub?: string
-  badge?: string
-  badgeTone?: 'navy' | 'teal' | 'amber' | 'crimson' | 'slate'
-  accent?: string
-}> = ({ label, value, sub, badge, badgeTone = 'slate', accent }) => (
-  <div
-    className="rounded-md border border-[#E2E8F0] bg-white px-4 py-3.5"
-    style={accent ? { borderTop: `2.5px solid ${accent}` } : undefined}
-  >
-    <div className="flex items-center justify-between gap-2">
-      <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-slate-500">{label}</span>
-      {badge && <Badge tone={badgeTone}>{badge}</Badge>}
+  detail?: string
+  tone?: 'default' | 'emerald' | 'amber' | 'rose'
+}> = ({ label, value, detail, tone = 'default' }) => {
+  const valColor = {
+    default: 'text-[#0F172A]',
+    emerald: 'text-[#047857]',
+    amber: 'text-[#B45309]',
+    rose: 'text-[#BE123C]',
+  }[tone]
+  return (
+    <div className="min-w-0">
+      <div className="text-[12px] font-medium text-[#64748B]">{label}</div>
+      <div className={`mt-1.5 text-[23px] font-semibold leading-tight tracking-[-0.025em] tabular-nums ${valColor}`}>
+        {value}
+      </div>
+      {detail && <div className="mt-1.5 text-[11.5px] leading-snug text-[#64748B]">{detail}</div>}
     </div>
-    <div className="mt-1.5 font-mono text-[22px] font-semibold tracking-[-0.02em] text-[#0F2342] tabular-nums">
-      {value}
-    </div>
-    {sub && <p className="mt-1 text-[11.5px] leading-snug text-slate-500">{sub}</p>}
-  </div>
-)
+  )
+}
 
-export const LoadingPanel: React.FC<{ label?: string }> = ({ label = 'Loading verified analytics…' }) => (
-  <div className="flex h-64 items-center justify-center rounded-md border border-[#E2E8F0] bg-white">
-    <div className="flex items-center gap-3 text-[13px] text-slate-500">
-      <span className="h-4 w-4 animate-spin rounded-full border-2 border-[#0F2342] border-t-transparent" />
+export const PageLoader: React.FC<{ label?: string }> = ({ label = 'Loading Bank360…' }) => (
+  <div className="flex h-72 items-center justify-center">
+    <div className="flex items-center gap-2.5 text-[13px] text-[#64748B]">
+      <span className="h-4 w-4 animate-spin rounded-full border-2 border-[#047857] border-t-transparent" />
       {label}
     </div>
   </div>
+)
+
+export const ToggleSwitch: React.FC<{
+  label: string
+  hint?: string
+  checked: boolean
+  onChange: (v: boolean) => void
+}> = ({ label, hint, checked, onChange }) => (
+  <label className="flex items-start justify-between gap-4 py-1.5 cursor-pointer">
+    <div className="min-w-0">
+      <div className="text-[13px] font-medium text-[#0F172A]">{label}</div>
+      {hint && <div className="mt-0.5 text-[12px] leading-snug text-[#64748B]">{hint}</div>}
+    </div>
+    <button
+      type="button"
+      role="switch"
+      aria-checked={checked}
+      onClick={() => onChange(!checked)}
+      className={`relative mt-0.5 h-5 w-9 shrink-0 rounded-full transition-colors cursor-pointer ${
+        checked ? 'bg-[#047857]' : 'bg-slate-300'
+      }`}
+    >
+      <span
+        className={`block h-4 w-4 transform rounded-full bg-white shadow-sm transition-transform ${
+          checked ? 'translate-x-[18px]' : 'translate-x-[2px]'
+        }`}
+      />
+    </button>
+  </label>
 )
