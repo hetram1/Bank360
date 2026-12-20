@@ -45,7 +45,7 @@ Direct automated fetching of `rbidocs.rbi.org.in` triggered a bot challenge gate
 
 1. Observed historical data (`bank-full.csv`)
 2. Official reported statistics (RBI BSR via Economic Survey Tables 3.1–3.3, ICICI Bank MD&A)
-3. Derived analytical results (MECE segments, YoY/CAGR, C-D ratios, SHAP attributions)
-4. Model predictions (calibrated pre-call propensity scores)
+3. Derived analytical results (non-demographic customer segments, YoY/CAGR, C-D ratios, factor attributions)
+4. Model predictions (non-demographic Wave-1 pre-call likelihood scores)
 5. Financial assumptions (INR deposit tickets, retention tenure, SLR/CRR drag, outreach costs)
 6. Hypothetical policy & simulated scenarios (synthetic consent/DNC/grievance overlay, virtual manager plans)

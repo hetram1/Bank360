@@ -47,11 +47,12 @@ Bank360 turns public banking data into clear, financially defensible plans that 
   - **10% outreach capacity (`1,103` calls):** **`765`** historical subscriptions (`69.4%` precision, **`2.53×`** lift) vs. **`303`** random baseline (**`+462`** additional subscriptions).
   - **20% outreach capacity (`2,207` calls):** **`1,228`** vs. **`606`** random (**`+622`**, `2.03×` lift).
   - Unshifted Wave-1 baseline probabilities are used by default in the Campaign Planner; Wave-2 rate-adjusted probabilities are disabled by default and kept strictly as a retrospective diagnostic.
-- **Fair default Campaign Planner scenario (`₹8 crore` target, `₹15 lakh` budget, 8 RMs × 20 days × 25 calls/day, 1.5-year retention, `1.53%` annual net spread):**
-  - **Traditional Outreach** (`4,000` calls, `₹15.00 lakh` spend): `413` expected subs, `₹8.27 crore` deposits, `₹1.30 lakh` net contribution (`7%` all-in ROI)
-  - **Targeted Outreach** (`4,000` calls, `₹15.00 lakh` spend): `592` expected subs, `₹11.85 crore` deposits, `₹8.35 lakh` net contribution (`44%` all-in ROI)
-  - **Optimized Campaign** (`1,690` calls, `₹6.92 lakh` spend — skips below-break-even calls): `415` expected subs, `₹8.29 crore` deposits, **`₹9.43 lakh` net contribution** (`98%` all-in ROI · `136%` spend ROI · `78%` annualized spend ROI)
-- **Indian Banking Market (end-March 2025, RBI BSR 1 & 2):** Aggregate deposits **₹234.52 lakh crore** (`+10.3%` YoY), outstanding credit **₹187.87 lakh crore** (`+11.1%` YoY), C-D ratio **80.1%**.
+- **Fair default Campaign Planner scenario (`₹8 crore` target, `₹15 lakh` campaign budget, 8 RMs × 20 days × 25 calls/day, 1.5-year retention, `1.53%` annual net spread; baseline Wave-1 scores):**
+  - **Traditional Outreach** (`4,000` calls, `₹15.00 lakh` campaign spend, `₹17.69 lakh` total spend\*): `413` expected subs, `₹8.27 crore` deposits, `₹1.30 lakh` net contribution (`7.3%` All-in ROI)
+  - **Targeted Outreach** (`4,000` calls, `₹15.00 lakh` campaign spend, `₹18.85 lakh` total spend\*): `592` expected subs, `₹11.85 crore` deposits, `₹8.35 lakh` net contribution (`44.3%` All-in ROI)
+  - **Optimized Campaign** (`1,690` calls — **`57.8%` fewer**, `₹6.92 lakh` campaign spend — **`53.9%` lower**, `₹9.61 lakh` total spend\*): `415` expected subs, `₹8.29 crore` deposits, **`₹9.43 lakh` net contribution** (**`98.2%` All-in ROI**, `+₹8.14 lakh` vs. Traditional; skips below-break-even calls; includes `168` prospects conditional on manual review)
+  - \*Campaign budget covers outreach and fixed setup costs only. **Total spend** adds expected onboarding & servicing costs and serves as the sole denominator for **All-in ROI** (multi-period over `1.5` years; annualized ROI is intentionally omitted).
+- **Indian Banking Market (end-March 2025, RBI BSR 1 & 2):** Aggregate deposits **₹234.52 lakh crore** (`+10.3%` YoY), outstanding credit **₹187.87 lakh crore** (`+11.1%` YoY), C-D ratio **80.1%** (sanction basis — does not directly measure local credit demand).
 - **ICICI Bank FY2026 (standalone annual):** Deposits **₹17.95 lakh crore** (`+11.4%`), PAT **₹50,147 crore**, NIM **4.32%**, average CASA **38.9%**, Gross NPA **1.40%** (derived), Net NPA **0.33%**, CAR **17.18%**.
 
 ---
@@ -76,7 +77,7 @@ pip install -r requirements.txt
 # 2. (Optional) Rebuild processed data and model
 python -m pipeline.run_all
 
-# 3. Run automated tests (14 tests)
+# 3. Run automated tests (16 tests)
 python -m pytest -v
 
 # 4. Run Bank360 (serves API + built web UI offline)
@@ -98,6 +99,7 @@ pnpm --dir frontend run build
 - Campaign records originate from historical **Portuguese** banking campaigns (inferred May 2008 – November 2010), not Indian or ICICI Bank customers, and lack unique customer identifiers or actual deposit amounts.
 - Because the demographic ablation ran after an earlier review of Wave 2, Wave 2 is reported as a **retrospective evaluation period** rather than a brand-new untouched test set.
 - Significant base-rate shift exists between Wave 1 (`6.6%`) and Wave 2 (`27.4%`); predicted likelihoods should not be treated as live banking forecasts without recalibration on active campaign outcomes.
-- Consent, grievance, and cooling-off attributes are **simulated** for demonstration and never represent actual customer authorization.
+- Consent, grievance, and cooling-off attributes are **simulated** for demonstration and never represent actual customer authorization. Expected outcomes that include manual-review prospects are conditional on completing review.
+- Missing prior contact history (`pdays = -1` in the source CSV) is displayed as *Not previously contacted* rather than `0` days.
 - Mobilized deposits are balance-sheet **liabilities**, not profit. Scenario contribution is an illustrative spread estimate excluding fixed RM salaries, corporate overhead, and tax unless added manually.
 - Large heterogeneous optimizations report exact LP dual upper bounds and optimality gaps; Bank360 displays `Optimal` only when mathematically proven.

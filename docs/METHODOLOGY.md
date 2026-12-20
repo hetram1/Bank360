@@ -28,15 +28,16 @@ Six mutually exclusive, non-demographic segments ordered with review checks firs
 - `FTP_credit = crr * 0 + slr * slr_yield + (1 - slr - crr) * loan_yield`
 - `annual_net_spread = FTP_credit - deposit_cost - risk_ops_drag`
 - `EV_i = p_i * (D_i * annual_net_spread * T - onboarding_cost) - outreach_cost_i`
-- **Multi-period vs. Annualized ROI:**
-  - `spend_roi = net_contribution / campaign_expenditure`
-  - `all_in_roi = net_contribution / (campaign_expenditure + expected_onboarding_cost)`
-  - `annualized_spend_roi = (1 + spend_roi)^(1 / T) - 1` (computed when `1 + spend_roi > 0`)
+- **Single Primary ROI Metric (`All-in ROI`):**
+  - `total_incremental_expenditure = campaign_expenditure + expected_onboarding_cost`
+  - `campaign_expenditure = total_outreach_cost + fixed_campaign_cost` (this is what the **Campaign Budget** cap controls)
+  - `primary_roi_pct = net_contribution / total_incremental_expenditure` (multi-period scenario return over the selected holding period `T`; annualized ROI and spend-only ROI are intentionally omitted from the interface and reports because deposit cash flows are not modeled as compounding reinvestment streams).
 - Default marginal inputs (`₹350` outreach, `₹650` onboarding, `₹1,00,000` fixed, `T = 1.5` yrs) are illustrative scenario inputs informed by FY2026 Indian banking public rates; fixed RM salaries and corporate overhead are excluded unless added by the manager.
 
 ## 4. Optimization Correctness (`engine/optimizer.py`)
 
 - **Fair strategy comparison:** Traditional Outreach, Targeted Outreach, and Optimized Campaign ALL enforce identical mandatory customer-protection eligibility, review-queue capacity, team capacity, budget, and financial assumptions.
+- **Conditional approval status:** Any expected financial outcomes that include prospects flagged for manual suitability review are explicitly labelled conditional on manual review completion — review flags never imply completed customer authorization.
 - **Exactness proof vs. LP-guided approximation:** An internal audit across 25 random heterogeneous knapsacks showed naive fractional-boundary LP repair missed the exact integer optimum in 10/25 trials (max gap `2.90%`). Accordingly:
   - Bank360 reports **`Optimal`** only when mathematically proven (`optimal_exact_ranking`, `optimal_milp_exact` for `m <= 250`, or `optimal_lp_integral` with zero fractional variables / zero integrality gap).
   - Larger heterogeneous problems with fractional LP vertices run boundary neighborhood repair (fractional vars + top 40 zero-valued ratio neighbors), compute the exact dual **LP upper bound**, and report **`Near-optimal (gap ≤ X.XX%)`**.
