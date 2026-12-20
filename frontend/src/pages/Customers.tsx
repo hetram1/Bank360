@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react'
-import { Search, X, ChevronDown, ChevronRight } from 'lucide-react'
+import { Search, X, ChevronDown, ChevronRight, ChevronLeft } from 'lucide-react'
 import { EChart } from '../components/EChart'
 import { Panel, Pill } from '../components/UI'
 import { fetchJson } from '../utils/api'
@@ -9,10 +9,32 @@ interface Props {
   data: any
 }
 
+const PAGE_SIZE = 20
+
+const getStatusBadge = (r: any): { label: string; tone: 'emerald' | 'amber' | 'rose' } => {
+  if (r.consent_status_hyp === 'withdrawn' || r.consent_status_hyp === 'dnc') {
+    return { label: 'Blocked · DNC', tone: 'rose' }
+  }
+  if (r.consent_status_hyp !== 'granted') {
+    return { label: 'Blocked · no consent', tone: 'rose' }
+  }
+  if (r.open_grievance_hyp) {
+    return { label: 'Blocked · grievance', tone: 'rose' }
+  }
+  if (r.segment === 'Review Required') {
+    return { label: 'Blocked · review req.', tone: 'rose' }
+  }
+  if (r.requires_review) {
+    return { label: 'Manual review', tone: 'amber' }
+  }
+  return { label: 'Eligible (sim.)', tone: 'emerald' }
+}
+
 export const Customers: React.FC<Props> = ({ data }) => {
   const [selectedSeg, setSelectedSeg] = useState<string>('all')
   const [priorFilter, setPriorFilter] = useState<string>('all')
   const [searchId, setSearchId] = useState<string>('')
+  const [pageIdx, setPageIdx] = useState<number>(0)
   const [leads, setLeads] = useState<any>({ total: 0, rows: [] })
   const [loading, setLoading] = useState(false)
   const [activeLead, setActiveLead] = useState<any | null>(null)
@@ -26,7 +48,12 @@ export const Customers: React.FC<Props> = ({ data }) => {
   useEffect(() => {
     let cancelled = false
     setLoading(true)
-    const p = new URLSearchParams({ limit: '25', sort_by: 'prob_calibrated', sort_dir: 'desc' })
+    const p = new URLSearchParams({
+      limit: String(PAGE_SIZE),
+      offset: String(pageIdx * PAGE_SIZE),
+      sort_by: 'prob_calibrated',
+      sort_dir: 'desc',
+    })
     if (selectedSeg !== 'all') p.set('segment', selectedSeg)
     if (priorFilter !== 'all') p.set('poutcome', priorFilter)
     if (searchId.trim()) p.set('search_id', searchId.trim())
@@ -35,7 +62,11 @@ export const Customers: React.FC<Props> = ({ data }) => {
       .catch(() => {})
       .finally(() => { if (!cancelled) setLoading(false) })
     return () => { cancelled = true }
-  }, [selectedSeg, priorFilter, searchId])
+  }, [selectedSeg, priorFilter, searchId, pageIdx])
+
+  const totalPages = Math.max(1, Math.ceil((leads.total || 0) / PAGE_SIZE))
+  const startRow = leads.total > 0 ? pageIdx * PAGE_SIZE + 1 : 0
+  const endRow = Math.min(leads.total || 0, (pageIdx + 1) * PAGE_SIZE)
 
   const segOpt = useMemo(() => ({
     tooltip: {
@@ -89,7 +120,7 @@ export const Customers: React.FC<Props> = ({ data }) => {
           </p>
         </div>
         {selectedSeg !== 'all' && (
-          <button onClick={() => setSelectedSeg('all')} className="text-[12.5px] font-medium text-[#047857] hover:underline cursor-pointer">
+          <button onClick={() => { setSelectedSeg('all'); setPageIdx(0) }} className="text-[12.5px] font-medium text-[#047857] hover:underline cursor-pointer">
             Clear segment filter
           </button>
         )}
@@ -102,7 +133,7 @@ export const Customers: React.FC<Props> = ({ data }) => {
           return (
             <button
               key={s.code}
-              onClick={() => setSelectedSeg(active ? 'all' : s.segment)}
+              onClick={() => { setSelectedSeg(active ? 'all' : s.segment); setPageIdx(0) }}
               className={`rounded-xl border p-4 text-left transition cursor-pointer ${
                 active
                   ? 'border-[#047857] bg-emerald-50/40 ring-1 ring-[#047857]'
@@ -115,7 +146,7 @@ export const Customers: React.FC<Props> = ({ data }) => {
                   {fmtPct(s.conversion_rate)}
                 </span>
               </div>
-              <p className="mt-1 text-[12px] text-[#64748B] line-clamp-1">{s.summary}</p>
+              <p className="mt-1 text-[11.5px] leading-snug text-[#475569]">{s.summary}</p>
               <div className="mt-3 flex items-center justify-between text-[11.5px] text-[#64748B] tabular-nums">
                 <span>{fmtNum(s.records)} records ({fmtPct(s.record_share, 0)})</span>
                 <span>Median {fmtEUR(s.median_balance_eur)}</span>
@@ -142,7 +173,7 @@ export const Customers: React.FC<Props> = ({ data }) => {
       {/* Clean visual comparison row */}
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
         <Panel title="Historical response rate by segment" description="Click any segment card above to filter both chart highlight and lead table." className="xl:col-span-7" bodyClassName="px-6 pb-4 pt-3">
-          <EChart option={segOpt} height={240} onClick={(p) => { if (p?.name) setSelectedSeg(p.name === selectedSeg ? 'all' : p.name) }} />
+          <EChart option={segOpt} height={240} onClick={(p) => { if (p?.name) { setSelectedSeg(p.name === selectedSeg ? 'all' : p.name); setPageIdx(0) } }} />
         </Panel>
 
         <Panel title="Response rate by contact attempts" description="Number of calls during the recorded wave (associative pattern, not causal)." className="xl:col-span-5" bodyClassName="px-6 pb-4 pt-3">
@@ -160,14 +191,14 @@ export const Customers: React.FC<Props> = ({ data }) => {
               <Search className="absolute left-2.5 top-2 h-3.5 w-3.5 text-slate-400" />
               <input
                 value={searchId}
-                onChange={(e) => setSearchId(e.target.value)}
+                onChange={(e) => { setSearchId(e.target.value); setPageIdx(0) }}
                 placeholder="Record ID"
                 className="w-28 rounded-lg border border-[#E5E7EB] bg-white py-1.5 pl-8 pr-2.5 text-[12.5px] outline-none focus:border-[#047857]"
               />
             </div>
             <select
               value={priorFilter}
-              onChange={(e) => setPriorFilter(e.target.value)}
+              onChange={(e) => { setPriorFilter(e.target.value); setPageIdx(0) }}
               className="rounded-lg border border-[#E5E7EB] bg-white px-2.5 py-1.5 text-[12.5px] text-[#334155] outline-none focus:border-[#047857]"
             >
               <option value="all">All prior outcomes</option>
@@ -177,11 +208,11 @@ export const Customers: React.FC<Props> = ({ data }) => {
             </select>
           </div>
         }
-        bodyClassName="pt-3 pb-1 overflow-x-auto"
+        bodyClassName="pt-3 pb-3 overflow-x-auto"
       >
         <table className="w-full text-[13px]">
           <thead>
-            <tr className="border-y border-[#F1F5F9] bg-[#F8FAFC] text-[11.5px] font-medium text-[#64748B]">
+            <tr className="border-y border-[#F1F5F9] bg-[#F8FAFC] text-[11.5px] font-medium text-[#475569]">
               <th className="px-6 py-2.5 text-left">Record</th>
               <th className="px-3 py-2.5 text-left">Segment</th>
               <th className="px-3 py-2.5 text-right">Avg. balance</th>
@@ -194,29 +225,60 @@ export const Customers: React.FC<Props> = ({ data }) => {
           <tbody className="divide-y divide-[#F1F5F9]">
             {loading ? (
               <tr><td colSpan={7} className="px-6 py-10 text-center text-[#64748B]">Loading records…</td></tr>
-            ) : leads.rows.map((r: any) => (
+            ) : leads.rows.length === 0 ? (
+              <tr><td colSpan={7} className="px-6 py-10 text-center text-[#64748B]">No matching records found.</td></tr>
+            ) : leads.rows.map((r: any) => {
+              const badge = getStatusBadge(r)
+              return (
               <tr
                 key={r.row_id}
                 onClick={() => { setActiveLead(r); setShowAdvShap(false) }}
                 className="cursor-pointer transition hover:bg-[#F8FAFC]"
               >
-                <td className="px-6 py-3 font-medium tabular-nums text-[#0F172A]">#{r.row_id}</td>
-                <td className="px-3 py-3 text-[#334155]">{r.segment}</td>
-                <td className="px-3 py-3 text-right tabular-nums text-[#334155]">{fmtEUR(r.balance_eur)}</td>
-                <td className="px-3 py-3 text-[#64748B] capitalize">{r.poutcome === 'unknown' ? 'None recorded' : r.poutcome}</td>
-                <td className="px-3 py-3 text-right font-semibold tabular-nums text-[#0F172A]">{fmtPct(r.prob_calibrated, 1)}</td>
-                <td className="px-3 py-3">
-                  <Pill tone={r.consent_status_hyp === 'granted' ? 'emerald' : 'amber'}>
-                    {r.consent_status_hyp === 'granted' ? 'Consent active' : r.consent_status_hyp === 'missing' ? 'Missing consent' : 'DNC / withdrawn'}
-                  </Pill>
+                <td className="px-6 py-2.5 font-medium tabular-nums text-[#0F172A]">#{r.row_id}</td>
+                <td className="px-3 py-2.5 text-[#334155]">{r.segment}</td>
+                <td className="px-3 py-2.5 text-right tabular-nums text-[#334155]">{fmtEUR(r.balance_eur)}</td>
+                <td className="px-3 py-2.5 text-[#475569] capitalize">{r.poutcome === 'unknown' ? 'None recorded' : r.poutcome}</td>
+                <td className="px-3 py-2.5 text-right font-semibold tabular-nums text-[#0F172A]">{fmtPct(r.prob_calibrated, 1)}</td>
+                <td className="px-3 py-2.5">
+                  <Pill tone={badge.tone}>{badge.label}</Pill>
                 </td>
-                <td className="px-6 py-3 text-right">
-                  {r.observed_y === 1 ? <Pill tone="emerald">Subscribed</Pill> : <span className="text-[12px] text-[#94A3B8]">No subscription</span>}
+                <td className="px-6 py-2.5 text-right">
+                  {r.observed_y === 1 ? <Pill tone="emerald">Subscribed</Pill> : <span className="text-[12px] text-[#64748B]">No subscription</span>}
                 </td>
               </tr>
-            ))}
+              )
+            })}
           </tbody>
         </table>
+        {leads.total > 0 && (
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-[#F1F5F9] px-6 pt-3 text-[12.5px] text-[#475569]">
+            <span className="tabular-nums">
+              Showing <b className="text-[#0F172A]">{fmtNum(startRow)}–{fmtNum(endRow)}</b> of <b className="text-[#0F172A]">{fmtNum(leads.total)}</b> records
+            </span>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                disabled={pageIdx === 0}
+                onClick={() => setPageIdx((i) => Math.max(0, i - 1))}
+                className="inline-flex items-center gap-1 rounded-lg border border-[#E5E7EB] bg-white px-2.5 py-1 text-[12px] font-medium text-[#334155] transition hover:bg-[#F8FAFC] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+              >
+                <ChevronLeft className="h-3.5 w-3.5" /> Prev
+              </button>
+              <span className="px-1.5 text-[12px] tabular-nums text-[#64748B]">
+                Page {pageIdx + 1} of {fmtNum(totalPages)}
+              </span>
+              <button
+                type="button"
+                disabled={pageIdx + 1 >= totalPages}
+                onClick={() => setPageIdx((i) => Math.min(totalPages - 1, i + 1))}
+                className="inline-flex items-center gap-1 rounded-lg border border-[#E5E7EB] bg-white px-2.5 py-1 text-[12px] font-medium text-[#334155] transition hover:bg-[#F8FAFC] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+              >
+                Next <ChevronRight className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          </div>
+        )}
       </Panel>
 
       {/* Slide-over Lead Detail Drawer — Plain business English first, advanced model weights tucked away */}
@@ -250,13 +312,14 @@ export const Customers: React.FC<Props> = ({ data }) => {
 
             <div>
               <h4 className="text-[13px] font-semibold text-[#0F172A] mb-2">Available profile (pre-outreach)</h4>
-              <div className="grid grid-cols-2 gap-y-2 text-[13px] text-[#475569]">
+              <div className="grid grid-cols-2 gap-x-4 gap-y-2 text-[13px] text-[#475569]">
                 <span>Balance: <b className="text-[#0F172A] tabular-nums">{fmtEUR(activeLead.balance_eur)}</b></span>
                 <span>Housing loan: <b className="text-[#0F172A] capitalize">{activeLead.housing}</b></span>
                 <span>Personal loan: <b className="text-[#0F172A] capitalize">{activeLead.loan}</b></span>
                 <span>Credit default: <b className="text-[#0F172A] capitalize">{activeLead.default}</b></span>
-                <span>Prior outcome: <b className="text-[#0F172A] capitalize">{activeLead.poutcome}</b></span>
+                <span>Prior outcome: <b className="text-[#0F172A] capitalize">{activeLead.poutcome === 'unknown' ? 'None recorded' : activeLead.poutcome}</b></span>
                 <span>Prior attempts: <b className="text-[#0F172A]">{activeLead.previous}</b></span>
+                <span className="col-span-2">Last contact: <b className="text-[#0F172A]">{activeLead.pdays === -1 ? 'Not previously contacted' : `${activeLead.pdays} days ago`}</b></span>
               </div>
             </div>
 
@@ -304,12 +367,14 @@ export const Customers: React.FC<Props> = ({ data }) => {
             <div className="rounded-lg bg-[#F8FAFC] p-3.5 text-[12.5px] text-[#334155]">
               <b className="text-[#0F172A]">Suggested next step:</b>{' '}
               {activeLead.consent_status_hyp !== 'granted'
-                ? 'Hold outreach until verified consent is on file.'
-                : activeLead.segment === 'Review Required'
-                  ? 'Route for manual account review before offering a deposit.'
-                  : activeLead.requires_review
-                    ? 'Assign to suitability review prior to scheduling contact.'
-                    : 'Eligible for consultative outreach under scenario rules with clear terms disclosure.'}
+                ? 'Blocked — hold outreach until verified consent is on file.'
+                : activeLead.open_grievance_hyp
+                  ? 'Blocked — resolve open grievance before any commercial contact.'
+                  : activeLead.segment === 'Review Required'
+                    ? 'Blocked — route for manual account review before offering a deposit.'
+                    : activeLead.requires_review
+                      ? 'Pending manual review — complete suitability review before scheduling contact (not pre-authorized).'
+                      : 'Eligible under hypothetical scenario rules with clear terms disclosure.'}
             </div>
           </div>
         </div>

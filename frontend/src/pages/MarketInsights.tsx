@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react'
+import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { EChart } from '../components/EChart'
 import { MetricStat, Panel, Pill } from '../components/UI'
 import { fmtFromBillion, fmtFromCrore, fmtNum, fmtPct } from '../utils/format'
@@ -17,8 +18,10 @@ const REGION_PALETTE: Record<string, string> = {
 }
 
 export const MarketInsights: React.FC<Props> = ({ data }) => {
+  const STATE_PAGE_SIZE = 12
   const [region, setRegion] = useState<string>('all')
   const [sortBy, setSortBy] = useState<'deposits_2025_cr' | 'deposit_yoy_2025' | 'credit_yoy_2025' | 'cd_ratio_2025' | 'research_screen_score'>('deposits_2025_cr')
+  const [statePage, setStatePage] = useState<number>(0)
 
   const sb = data.state_banking
   const ai = sb.all_india
@@ -93,10 +96,12 @@ export const MarketInsights: React.FC<Props> = ({ data }) => {
       type: 'bar',
       barWidth: 16,
       data: sb.regions.map((r: any) => ({ value: +(r.cd_ratio_2025 * 100).toFixed(1), itemStyle: { color: REGION_PALETTE[r.region] || '#334155', borderRadius: [0, 4, 4, 0] } })),
-      label: { show: true, position: 'right', formatter: '{c}%', color: '#334155', fontSize: 11.5, fontWeight: 500 },
+      label: { show: true, position: 'right', formatter: '{c}%', color: '#334155', fontSize: 11.5, fontWeight: 500, backgroundColor: '#FFFFFF', padding: [1, 3], borderRadius: 2 },
+      z: 10,
       markLine: {
         silent: true,
         symbol: 'none',
+        z: 0,
         lineStyle: { color: '#64748B', type: 'dashed', width: 1.2 },
         data: [{ xAxis: +(ai.cd_ratio_2025 * 100).toFixed(1), label: { formatter: `India ${(ai.cd_ratio_2025 * 100).toFixed(1)}%`, position: 'start', distance: 6, fontSize: 10.5, color: '#475569' } }],
       },
@@ -150,7 +155,7 @@ export const MarketInsights: React.FC<Props> = ({ data }) => {
           </Panel>
           <Panel
             title="Credit-to-deposit ratio by region"
-            description="Lower ratios indicate deposit-heavy regions; higher ratios reflect stronger credit demand."
+            description="Credit booked relative to deposits (sanction basis); does not directly measure local credit demand."
             className="xl:col-span-5"
             bodyClassName="px-5 pb-4 pt-3"
           >
@@ -165,11 +170,11 @@ export const MarketInsights: React.FC<Props> = ({ data }) => {
         description="Research screen combines equal weights of deposit scale (log), deposit growth, and credit growth — a desk-screening aid, not a profitability forecast."
         action={
           <div className="flex flex-wrap items-center gap-2">
-            <select value={region} onChange={(e) => setRegion(e.target.value)} className="rounded-lg border border-[#E5E7EB] bg-white px-2.5 py-1.5 text-[12.5px] text-[#334155]">
+            <select value={region} onChange={(e) => { setRegion(e.target.value); setStatePage(0) }} className="rounded-lg border border-[#E5E7EB] bg-white px-2.5 py-1.5 text-[12.5px] text-[#334155]">
               <option value="all">All regions</option>
               {Object.keys(REGION_PALETTE).map((r) => <option key={r} value={r}>{r}</option>)}
             </select>
-            <select value={sortBy} onChange={(e) => setSortBy(e.target.value as any)} className="rounded-lg border border-[#E5E7EB] bg-white px-2.5 py-1.5 text-[12.5px] text-[#334155]">
+            <select value={sortBy} onChange={(e) => { setSortBy(e.target.value as any); setStatePage(0) }} className="rounded-lg border border-[#E5E7EB] bg-white px-2.5 py-1.5 text-[12.5px] text-[#334155]">
               <option value="deposits_2025_cr">Sort by deposits</option>
               <option value="research_screen_score">Sort by research screen</option>
               <option value="deposit_yoy_2025">Sort by deposit growth</option>
@@ -178,11 +183,11 @@ export const MarketInsights: React.FC<Props> = ({ data }) => {
             </select>
           </div>
         }
-        bodyClassName="pt-3 pb-2 overflow-x-auto max-h-[390px]"
+        bodyClassName="pt-3 pb-1 overflow-x-auto"
       >
         <table className="w-full text-[13px]">
-          <thead className="sticky top-0 bg-[#F8FAFC] z-10">
-            <tr className="border-y border-[#F1F5F9] text-[11.5px] font-medium text-[#64748B]">
+          <thead>
+            <tr className="border-y border-[#F1F5F9] bg-[#F8FAFC] text-[11.5px] font-medium text-[#64748B]">
               <th className="px-6 py-2.5 text-left">State / UT</th>
               <th className="px-3 py-2.5 text-left">Region</th>
               <th className="px-3 py-2.5 text-right">Deposits</th>
@@ -194,10 +199,10 @@ export const MarketInsights: React.FC<Props> = ({ data }) => {
             </tr>
           </thead>
           <tbody className="divide-y divide-[#F1F5F9]">
-            {statesFiltered.map((s: any) => (
+            {statesFiltered.slice(statePage * STATE_PAGE_SIZE, (statePage + 1) * STATE_PAGE_SIZE).map((s: any) => (
               <tr key={s.name} className="hover:bg-[#F8FAFC]">
                 <td className="px-6 py-2.5 font-medium text-[#0F172A]">{s.name}</td>
-                <td className="px-3 py-2.5 text-[#64748B]">{s.region}</td>
+                <td className="px-3 py-2.5 text-[#475569]">{s.region}</td>
                 <td className="px-3 py-2.5 text-right tabular-nums text-[#334155]">{fmtFromCrore(s.deposits_2025_cr)}</td>
                 <td className="px-3 py-2.5 text-right tabular-nums text-[#047857]">+{fmtPct(s.deposit_yoy_2025)}</td>
                 <td className="px-3 py-2.5 text-right tabular-nums text-[#334155]">{fmtFromCrore(s.credit_2025_cr)}</td>
@@ -208,6 +213,22 @@ export const MarketInsights: React.FC<Props> = ({ data }) => {
             ))}
           </tbody>
         </table>
+        {statesFiltered.length > STATE_PAGE_SIZE && (
+          <div className="flex items-center justify-between border-t border-[#F1F5F9] px-6 py-2.5 text-[12px] text-[#475569]">
+            <span className="tabular-nums">
+              Showing {statePage * STATE_PAGE_SIZE + 1}–{Math.min(statesFiltered.length, (statePage + 1) * STATE_PAGE_SIZE)} of {statesFiltered.length} states &amp; UTs
+            </span>
+            <div className="flex items-center gap-2">
+              <button disabled={statePage === 0} onClick={() => setStatePage((p) => Math.max(0, p - 1))} className="inline-flex items-center gap-1 rounded-lg border border-[#E5E7EB] bg-white px-2.5 py-1 hover:bg-[#F8FAFC] disabled:opacity-40 cursor-pointer">
+                <ChevronLeft className="h-3.5 w-3.5" /> Prev
+              </button>
+              <span className="tabular-nums">{statePage + 1} / {Math.ceil(statesFiltered.length / STATE_PAGE_SIZE)}</span>
+              <button disabled={(statePage + 1) * STATE_PAGE_SIZE >= statesFiltered.length} onClick={() => setStatePage((p) => p + 1)} className="inline-flex items-center gap-1 rounded-lg border border-[#E5E7EB] bg-white px-2.5 py-1 hover:bg-[#F8FAFC] disabled:opacity-40 cursor-pointer">
+                Next <ChevronRight className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          </div>
+        )}
       </Panel>
 
       {/* ICICI Bank Performance */}

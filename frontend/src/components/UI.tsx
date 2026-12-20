@@ -58,11 +58,11 @@ export const MetricStat: React.FC<{
   }[tone]
   return (
     <div className="min-w-0">
-      <div className="text-[12px] font-medium text-[#64748B]">{label}</div>
+      <div className="text-[12px] font-medium text-[#475569]">{label}</div>
       <div className={`mt-1.5 text-[23px] font-semibold leading-tight tracking-[-0.025em] tabular-nums ${valColor}`}>
         {value}
       </div>
-      {detail && <div className="mt-1.5 text-[11.5px] leading-snug text-[#64748B]">{detail}</div>}
+      {detail && <div className="mt-1.5 text-[11.5px] leading-snug text-[#475569]">{detail}</div>}
     </div>
   )
 }
