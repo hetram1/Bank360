@@ -29,6 +29,8 @@ data/raw/uci_unpacked/bank-additional/bank-additional/.DS_Store
 data/raw/uci_unpacked/bank-additional/bank-additional/.Rhistory
 data/raw/uci_unpacked/bank-additional/__MACOSX/
 data/raw/uci_unpacked/*.zip
+data/raw/uci_unpacked/bank/bank.csv
+data/raw/uci_unpacked/bank-additional/bank-additional/bank-additional.csv
 
 # Secrets & OS
 .env

@@ -1,0 +1,81 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  --color-navy-950: #091529;
+  --color-navy-900: #0C1B33;
+  --color-navy-800: #13284A;
+  --color-navy-700: #1E3A5F;
+  --color-navy-600: #2B5486;
+
+  --color-amber-700: #B45309;
+  --color-amber-600: #D97706;
+  --color-amber-100: #FEF3C7;
+  --color-amber-50: #FFFBEB;
+
+  --color-surface: #F4F6F9;
+  --color-card: #FFFFFF;
+  --color-border: #E2E8F0;
+}
+
+@layer base {
+  html,
+  body {
+    font-family: var(--font-sans);
+    background-color: #f4f6f9;
+    color: #0f172a;
+    margin: 0;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Crisp enterprise scrollbar */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+/* Sleek range slider styling */
+input[type="range"].bank-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 5px;
+  border-radius: 999px;
+  background: #dbe3ec;
+  outline: none;
+}
+input[type="range"].bank-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 15px;
+  height: 15px;
+  border-radius: 999px;
+  background: #0f2342;
+  border: 2px solid #ffffff;
+  box-shadow: 0 1px 3px rgba(15, 35, 66, 0.35);
+  cursor: pointer;
+}
+input[type="range"].bank-slider::-moz-range-thumb {
+  width: 15px;
+  height: 15px;
+  border-radius: 999px;
+  background: #0f2342;
+  border: 2px solid #ffffff;
+  box-shadow: 0 1px 3px rgba(15, 35, 66, 0.35);
+  cursor: pointer;
+}
