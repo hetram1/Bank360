@@ -1,0 +1,46 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Node / Frontend
+node_modules/
+frontend/node_modules/
+frontend/dist/
+.vite/
+*.tsbuildinfo
+
+# Local private documents & temporary downloads
+*.local
+FY 27 Tech sales MMI Finals.pdf
+*Recruitment*.pdf
+*MMI Finals*.pdf
+data/raw/*.zip
+data/raw/*.pdf
+data/raw/uci_unpacked/bank-additional/bank-additional/.DS_Store
+data/raw/uci_unpacked/bank-additional/bank-additional/.Rhistory
+data/raw/uci_unpacked/bank-additional/__MACOSX/
+data/raw/uci_unpacked/*.zip
+
+# Secrets & OS
+.env
+.env.*
+*.key
+*.pem
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log
+
+# Scratch / IDE
+.vscode/
+.idea/
+scratch/
