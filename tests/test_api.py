@@ -13,6 +13,7 @@ def test_core_get_endpoints() -> None:
     ov = client.get("/api/overview").json()
     assert ov["data_summary"]["campaign_records"] == 45211
     assert len(ov["india_headline"]["top_screened_states"]) == 5
+    assert len(ov["sales_headline"]["capacity_matched_gains"]) >= 6
 
     ci = client.get("/api/customer-intelligence").json()
     assert len(ci["segments"]) == 6
@@ -26,6 +27,11 @@ def test_core_get_endpoints() -> None:
     leads = client.get("/api/leads?limit=10").json()
     assert leads["total"] == 11034
     assert len(leads["rows"]) == 10
+
+    elig = client.get("/api/leads?status=eligible&limit=5").json()
+    rev = client.get("/api/leads?status=review&limit=5").json()
+    blk = client.get("/api/leads?status=blocked&limit=5").json()
+    assert elig["total"] + rev["total"] + blk["total"] == 11034
 
 
 def test_optimize_and_report_exports() -> None:
@@ -83,6 +89,19 @@ def test_default_planner_savings_and_single_roi_reconcile() -> None:
     assert opt["total_all_in_cost_inr"] == pytest.approx(opt["campaign_expenditure_inr"] + opt["incremental_servicing_cost_inr"], abs=0.05)
     assert opt["primary_roi_pct"] == pytest.approx(round(opt["estimated_contribution_inr"] / opt["total_all_in_cost_inr"] * 100.0, 1))
     assert data["savings_vs_targeted"]["contacts_saved"] == targ["contacts_selected"] - opt["contacts_selected"]
+    assert set(data["objectives"].keys()) == {"max_contribution", "max_deposits", "min_cost_target"}
+    assert "resilience" in data
+    assert "frontier_points" in data
+
+    # Verify objective switch returns genuinely distinct objective outputs
+    d_min = client.post("/api/optimize", json={"objective": "min_cost_target", "deposit_target_inr": 80_000_000}).json()
+    assert d_min["objective"] == "min_cost_target"
+    assert d_min["solver_feasible"] is True
+    assert d_min["strategies"]["responsible_optimal"]["total_all_in_cost_inr"] <= opt["total_all_in_cost_inr"] + 0.01
+
+    d_dep = client.post("/api/optimize", json={"objective": "max_deposits"}).json()
+    assert d_dep["objective"] == "max_deposits"
+    assert d_dep["strategies"]["responsible_optimal"]["expected_deposit_mobilization_inr"] >= opt["expected_deposit_mobilization_inr"] - 0.01
 
 
 def test_invalid_inputs_rejected() -> None:
