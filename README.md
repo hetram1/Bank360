@@ -1,131 +1,103 @@
 # Bank360
 
-**Banking Strategy, Customer Intelligence & Business Decision Optimization**  
-*Acquire Smarter. Serve Better. Grow Responsibly.*
+Banking decision-support platform for deposit campaign prioritization, team capacity planning, and Indian banking market research.
 
-Bank360 is an independent public-data research and decision-support platform designed for banking managers responsible for deposit mobilization, relationship-manager (RM) allocation, campaign profitability, and responsible customer engagement. It combines customer segmentation, leakage-free propensity modeling, exact mixed-integer optimization, Funds Transfer Pricing (FTP) scenario economics, and verified Indian banking market intelligence into a single offline-capable web application.
-
-> Bank360 is **not** affiliated with, endorsed by, or an official application of any bank. It never initiates real customer communications.
-
----
-
-## Five Business Questions Bank360 Answers
-
-1. **Which customer opportunities deserve priority?** — 6 MECE, non-discriminatory relationship segments and a searchable holdout Lead Explorer with per-lead SHAP drivers.
-2. **How can banking campaigns become more efficient?** — Strictly pre-call propensity ranking audited against duration leakage, calendar overfitting, naive random splits, and severe temporal regime shift.
-3. **How should limited relationship management capacity be allocated?** — An interactive Virtual Bank Manager using SciPy HiGHS optimization across RM hours, campaign budget, suitability-review capacity, and responsible-banking rules.
-4. **What financial value could a proposed business strategy generate?** — An authoritative FTP-aware net funding spread model separating deposits (balance-sheet liabilities) from scenario contribution, with sensitivity tornado stress tests and reverse target planning.
-5. **Which Indian banking markets deserve further strategic investigation?** — State-wise and regional banking intelligence across all 36 States/UTs (RBI BSR 1 & 2 via Economic Survey Table 3.3, end-March 2020–2025), system and sectoral aggregates (Tables 3.1 & 3.2), and ICICI Bank FY2022–FY2026 standalone annual disclosures as business context.
+Bank360 turns public banking data into clear, financially defensible plans that respect customer-protection rules. It is an independent research application — not affiliated with any bank — and never initiates real customer outreach.
 
 ---
 
 ## Screenshots
 
-| Executive Overview | Strategy Optimizer (Flagship) |
+| Overview | Campaign Planner |
 | :---: | :---: |
-| ![Executive Overview](screenshots/01_executive_overview.png) | ![Strategy Optimizer](screenshots/04_strategy_optimizer_base.png) |
+| ![Overview](screenshots/01_overview.png) | ![Campaign Planner](screenshots/03_campaign_planner.png) |
 
-| Customer Intelligence | Lead SHAP Detail Drawer |
+| Customers | Lead Details |
 | :---: | :---: |
-| ![Customer Intelligence](screenshots/02_customer_intelligence.png) | ![Lead SHAP Drawer](screenshots/02b_lead_shap_drawer.png) |
+| ![Customers](screenshots/02_customers.png) | ![Lead Details](screenshots/02b_lead_detail.png) |
 
-| Sales Intelligence | Indian Market Intelligence |
+| Market Insights | Data & Methodology |
 | :---: | :---: |
-| ![Sales Intelligence](screenshots/03_sales_intelligence.png) | ![Indian Market Intelligence](screenshots/05_indian_market_intelligence.png) |
+| ![Market Insights](screenshots/04_market_insights.png) | ![Methodology](screenshots/05_methodology_drawer.png) |
 
 ---
 
-## Actual Measured Findings
+## What Bank360 Does
 
-### 1. Customer Intelligence (`bank-full.csv`, `n = 45,211`, base conversion `11.70%`)
-
-| Code | Segment | Records | Share | Conv. Rate | Lift vs. Avg | Median Bal. (€) |
-| :--- | :--- | ---: | ---: | ---: | ---: | ---: |
-| `SEG-01` | Prior Converters (Warm) | 1,494 | 3.3% | **64.93%** | 5.55× | €935 |
-| `SEG-03` | High-Balance Debt-Free Savers | 4,033 | 8.9% | **17.65%** | 1.51× | €3,234 |
-| `SEG-02` | Previously Engaged (Unconverted) | 6,248 | 13.8% | **14.29%** | 1.22× | €643 |
-| `SEG-05` | Mid-Balance New Prospects | 24,783 | 54.8% | 8.52% | 0.73× | €293 |
-| `SEG-04` | High-Balance Borrowers | 4,512 | 10.0% | 8.16% | 0.70× | €2,987 |
-| `SEG-06` | Credit-Stress / Review First | 4,141 | 9.2% | 5.65% | 0.48× | −€202 |
-
-- Existing loan obligations reduce conversion sharply even at similar balances (`17.65%` debt-free vs. `8.16%` borrowers).
-- `4,141` records with negative balance or credit default (including 17 prior-success records) are shielded from outbound term-deposit pitches.
-
-### 2. Intelligent Sales Engine (Strict Chronological Holdout: `n = 11,034`, May 2009 – Nov 2010)
-
-- **Prediction point:** Strictly before dialing (`duration`, `campaign`, and chronological indices excluded).
-- **Selected model (by Wave-1 5-fold CV PR-AUC, zero holdout peeking):** **XGBoost** (`core` pre-call features, raw scores beat cross-fitted Platt on OOF Brier).
-- **Out-of-sample holdout (`base rate = 27.36%` vs. Wave-1 train `6.64%`):**
-  - ROC-AUC: **`0.7200`** | PR-AUC: **`0.4852`** | Brier: **`0.1950`**
-  - **Capacity-matched @ 10% (1,103 calls):** **`622`** historical conversions (**56.4%** precision, **2.06×** lift) vs. **`301.9`** untargeted random average (**`+320` incremental conversions**).
-  - **Capacity-matched @ 20% (2,207 calls):** **`1,125`** historical conversions (**51.0%** precision, **1.87×** lift) vs. **`602.8`** random average (**`+522` incremental conversions**).
-- **Key methodological audits:**
-  - Excluding post-call `duration` prevented an artificial **`+11.8 pp`** ROC-AUC boost (`0.7200` vs. `0.8375` leakage LR).
-  - Adding `contact`, `month`, and `day` inflated Wave-1 CV (`LightGBM` PR-AUC `0.1383` → `0.2537`) but degraded holdout Brier (`0.1976` → `0.2087`) and Lift@10% (`2.02×` → `1.86×`).
-  - Under the severe `6.64% → 27.36%` temporal regime shift, `Logistic Regression` extrapolated more smoothly (`Test PR-AUC = 0.5225`, `Lift@10% = 2.51×`); both are reported transparently.
-  - Separate `bank-additional-full.csv` benchmark (`41,188` rows, never merged): linear macro features collapsed chronological ROC-AUC (`0.6984` → `0.5121`) due to out-of-distribution Euribor shift (`4.9%` → `0.7%`).
-
-### 3. Indian Banking Market Intelligence (Verified Official Sources)
-
-- **All-India SCBs (end-March 2025, RBI BSR 1 & 2 via Economic Survey Table 3.3):** Deposits **₹2,34,51,838 Cr** (+10.3% YoY), Credit **₹1,87,86,865 Cr** (+11.1% YoY), C-D ratio **80.1%**.
-- **Top markets by deposit scale:** Maharashtra (`₹52.34 L Cr`, C-D `98.1%`), Delhi (`₹20.71 L Cr`, C-D `91.8%`), Uttar Pradesh (`₹19.10 L Cr`, C-D `50.9%`), Karnataka (`₹18.89 L Cr`, C-D `67.8%`), Tamil Nadu (`₹14.63 L Cr`, C-D `115.4%`).
-- **ICICI Bank Standalone FY2026 Reference (Annual Report 2025-26 MD&A):** Deposits `₹17,946.25B` (+11.4%), Advances `₹15,538.93B` (+15.8%), PAT `₹501.47B`, NIM `4.32%`, avg CASA `38.9%` (period-end `41.4%`), Gross NPA `1.40%` (derived), Net NPA `0.33%`, CAR `17.18%`, Term Deposit cost `6.41%` vs. CASA cost `1.80%` (461 bps gap).
+1. **Overview** — Communicates the core historical finding in seconds: targeted vs. traditional outreach at equal call capacity, top customer segments, and a snapshot of Indian banking deposits.
+2. **Customers** — Groups 45,211 historical campaign records into six non-demographic segments (`Previous Subscribers`, `Previously Contacted`, `Higher-Balance Savers`, `Customers with Recorded Loans`, `New Prospects`, `Review Required`), with a searchable Lead Explorer and plain-language detail panel.
+3. **Campaign Planner** — Lets managers set a deposit target, budget, team size, working days, and daily contact capacity, then compares **Traditional Outreach**, **Targeted Outreach**, and **Optimized Campaign** under identical customer-protection rules, financial assumptions, and reporting horizons. Includes editable assumptions, sensitivity analysis, customer-protection impact, required-resource estimation, and PDF report export.
+4. **Market Insights** — Compares 36 Indian states and union territories using RBI BSR 1 & 2 statistics (via Economic Survey Table 3.3, end-March 2020–2025) alongside publicly reported ICICI Bank standalone annual financials (FY2022–FY2026).
+5. **Data & Methodology** — Unobtrusive secondary drawer containing data sources, full model comparisons, demographic fairness audit, calibration/shift charts, leakage checks, and customer-protection controls.
 
 ---
 
-## Architecture
+## Key Verified Findings
 
-```text
-Bank360/
-├── data/
-│   ├── raw/                  # Official Economic Survey XLSXs & UCI CSVs (gitignored zips/pdfs)
-│   └── processed/            # DuckDB store, Parquet tables, trained models, verified JSONs
-├── pipeline/                 # Reproducible offline data, EDA, modeling & Indian markets pipeline
-├── engine/                   # Authoritative finance (FTP), policy (RBI Charter), HiGHS optimizer & PDF/MD reports
-├── backend/                  # FastAPI server serving /api/* + built frontend from frontend/dist
-├── frontend/                 # React 19 + TypeScript + Tailwind CSS v4 + Apache ECharts + Lucide
-├── tests/                    # pytest suite (data integrity, hand-verified finance, MILP, policy, API)
-├── docs/                     # DATA_SOURCES.md & METHODOLOGY.md
-└── screenshots/              # Verified headless Edge UI captures (1440×900, 2x DPR)
-```
+- **Customer segments (`bank-full.csv`, `n = 45,211`, 11.7% overall historical subscription rate):**
+  - `Previous Subscribers`: **64.9%** (`1,494` records)
+  - `Higher-Balance Savers` (balance ≥ €1,500, no recorded loan): **17.7%** (`4,033` records)
+  - `Previously Contacted`: **14.3%** (`6,248` records)
+  - `New Prospects`: **8.5%** (`24,783` records)
+  - `Customers with Recorded Loans` (balance ≥ €1,500 with housing/personal loan): **8.2%** (`4,512` records)
+  - `Review Required` (recorded default or negative average balance): **5.7%** (`4,141` records — `3,766` negative balance, `815` default, `440` overlap)
+- **Non-demographic predictive model (`Logistic Regression`, selected via Wave-1 expanding-window CV PR-AUC `0.1931`):**
+  - Excludes `duration`, `campaign`, `contact`, `month`, `day`, and demographic attributes (`age`, `marital`, `education`, `job`).
+  - Removing demographics improved expanding-window CV PR-AUC (`0.1871` → `0.1931`) and retrospective Wave-2 ranking (`ROC-AUC 0.7302` → `0.7417`, `Lift@10% 2.51×` → `2.53×`).
+  - **10% outreach capacity (`1,103` calls):** **`765`** historical subscriptions (`69.4%` precision, **`2.53×`** lift) vs. **`303`** random baseline (**`+462`** additional subscriptions).
+  - **20% outreach capacity (`2,207` calls):** **`1,228`** vs. **`606`** random (**`+622`**, `2.03×` lift).
+  - Unshifted Wave-1 baseline probabilities are used by default in the Campaign Planner; Wave-2 rate-adjusted probabilities are disabled by default and kept strictly as a retrospective diagnostic.
+- **Fair default Campaign Planner scenario (`₹8 crore` target, `₹15 lakh` budget, 8 RMs × 20 days × 25 calls/day, 1.5-year retention, `1.53%` annual net spread):**
+  - **Traditional Outreach** (`4,000` calls, `₹15.00 lakh` spend): `413` expected subs, `₹8.27 crore` deposits, `₹1.30 lakh` net contribution (`7%` all-in ROI)
+  - **Targeted Outreach** (`4,000` calls, `₹15.00 lakh` spend): `592` expected subs, `₹11.85 crore` deposits, `₹8.35 lakh` net contribution (`44%` all-in ROI)
+  - **Optimized Campaign** (`1,690` calls, `₹6.92 lakh` spend — skips below-break-even calls): `415` expected subs, `₹8.29 crore` deposits, **`₹9.43 lakh` net contribution** (`98%` all-in ROI · `136%` spend ROI · `78%` annualized spend ROI)
+- **Indian Banking Market (end-March 2025, RBI BSR 1 & 2):** Aggregate deposits **₹234.52 lakh crore** (`+10.3%` YoY), outstanding credit **₹187.87 lakh crore** (`+11.1%` YoY), C-D ratio **80.1%**.
+- **ICICI Bank FY2026 (standalone annual):** Deposits **₹17.95 lakh crore** (`+11.4%`), PAT **₹50,147 crore**, NIM **4.32%**, average CASA **38.9%**, Gross NPA **1.40%** (derived), Net NPA **0.33%**, CAR **17.18%**.
 
 ---
 
-## Quick Start (Windows / Offline After Setup)
+## Data Sources
 
-### 1. Install dependencies
+- **UCI Bank Marketing (`bank-full.csv`, CC BY 4.0):** Moro, S., Cortez, P., & Rita, P. (2014), *Decision Support Systems*, DOI `10.1016/j.dss.2014.03.001`.
+- **Economic Survey of India Statistical Appendix (sourced from RBI):** Tables 3.1, 3.2, and 3.3 downloaded from `indiabudget.gov.in`.
+- **ICICI Bank Annual Reports (FY2025-26 & FY2024-25 MD&A):** Public standalone annual disclosures from `icici.bank.in`.
+- **RBI Charter of Customer Rights:** Reference framework for the simulated customer-protection controls.
+
+See [docs/DATA_SOURCES.md](docs/DATA_SOURCES.md) and [docs/METHODOLOGY.md](docs/METHODOLOGY.md) for full provenance, definitions, and mathematical notes.
+
+---
+
+## Quick Start
+
 ```powershell
+# 1. Install Python dependencies
 pip install -r requirements.txt
-```
-*(Optional if modifying the UI: `pnpm --dir frontend install && pnpm --dir frontend run build`)*
 
-### 2. Run the reproducible data & model pipeline
-```powershell
+# 2. (Optional) Rebuild processed data and model
 python -m pipeline.run_all
-```
-*(Pass `--download` only if raw files are absent.)*
 
-### 3. Run automated verification tests
-```powershell
+# 3. Run automated tests (14 tests)
 python -m pytest -v
-```
-All 14 tests cover data integrity, leakage prevention, hand-calculated FTP/contribution formulas, exact knapsack MILP verification, responsible-banking consent blocking, edge cases, and live API/PDF export checks.
 
-### 4. Launch Bank360
-```powershell
+# 4. Run Bank360 (serves API + built web UI offline)
 python -m uvicorn backend.main:app --host 127.0.0.1 --port 8000
 ```
-Open **http://127.0.0.1:8000** in your browser. Both the API and the compiled React interface are served from a single offline process with no paid APIs or GPU required.
+
+Open **http://127.0.0.1:8000**.
+
+To modify the frontend:
+```powershell
+pnpm --dir frontend install
+pnpm --dir frontend run build
+```
 
 ---
 
-## Key Limitations & Responsible-Use Boundaries
+## Important Limitations
 
-- **Geographic separation:** Lead-level models reflect historical Portuguese campaigns (2008–2010), never Indian or ICICI Bank customers.
-- **Unobserved deposit size & customer IDs:** `bank-full.csv` lacks unique customer identifiers and actual deposit ticket amounts; INR tickets in the Strategy Optimizer are explicit scenario assumptions.
-- **Hypothetical policy overlay:** Consent, DNC, and grievance flags are deterministically simulated in a separate table to demonstrate RBI Charter controls — never real customer authorizations. Missing consent is never treated as approval.
-- **Financial discipline:** Mobilized deposits are liabilities, not profit. Estimated contribution represents net funding spread minus costs, not audited bank profit.
-- **Non-causal predictions:** Propensity scores measure historical association, not guaranteed incremental sales or product suitability.
-- **No regulatory claim:** Bank360 demonstrates responsible-banking principles but does not claim legal or regulatory certification.
-
-See [docs/DATA_SOURCES.md](docs/DATA_SOURCES.md) and [docs/METHODOLOGY.md](docs/METHODOLOGY.md) for complete source references, retrieval dates, and mathematical details.
+- Campaign records originate from historical **Portuguese** banking campaigns (inferred May 2008 – November 2010), not Indian or ICICI Bank customers, and lack unique customer identifiers or actual deposit amounts.
+- Because the demographic ablation ran after an earlier review of Wave 2, Wave 2 is reported as a **retrospective evaluation period** rather than a brand-new untouched test set.
+- Significant base-rate shift exists between Wave 1 (`6.6%`) and Wave 2 (`27.4%`); predicted likelihoods should not be treated as live banking forecasts without recalibration on active campaign outcomes.
+- Consent, grievance, and cooling-off attributes are **simulated** for demonstration and never represent actual customer authorization.
+- Mobilized deposits are balance-sheet **liabilities**, not profit. Scenario contribution is an illustrative spread estimate excluding fixed RM salaries, corporate overhead, and tax unless added manually.
+- Large heterogeneous optimizations report exact LP dual upper bounds and optimality gaps; Bank360 displays `Optimal` only when mathematically proven.
