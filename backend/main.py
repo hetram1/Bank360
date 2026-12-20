@@ -50,6 +50,7 @@ class OptimizeRequest(BaseModel):
     deposit_target_inr: float = Field(default=80_000_000.0, ge=0, le=1e13)
     min_prob_mode: str = Field(default="calibrated")
     skip_negative_ev: bool = Field(default=True)
+    objective: str = Field(default="max_contribution")
     # Financial assumptions
     avg_deposit_inr: float = Field(default=200_000.0, ge=0, le=1e9)
     holding_period_years: float = Field(default=1.5, gt=0, le=20)
@@ -90,6 +91,7 @@ def _unpack_configs(req: OptimizeRequest) -> tuple[OperationalConfig, FinancialA
         deposit_target_inr=req.deposit_target_inr,
         min_prob_mode=req.min_prob_mode,
         skip_negative_ev=req.skip_negative_ev,
+        objective=req.objective,
     )
     fin = FinancialAssumptions(
         avg_deposit_inr=req.avg_deposit_inr,
@@ -192,6 +194,7 @@ def search_leads(
     job: str | None = None,
     poutcome: str | None = None,
     consent: str | None = None,
+    status: str | None = None,
     min_prob: float = Query(default=0.0, ge=0.0, le=1.0),
     min_balance: float | None = None,
     search_id: str | None = None,
@@ -215,6 +218,18 @@ def search_leads(
         df = df[df["poutcome"] == poutcome]
     if consent and consent != "all":
         df = df[df["consent_status_hyp"] == consent]
+    if status and status != "all":
+        blocked_mask = (
+            (df["consent_status_hyp"] != "granted")
+            | df["open_grievance_hyp"].astype(bool)
+            | (df["segment"] == "Review Required")
+        )
+        if status == "blocked":
+            df = df[blocked_mask]
+        elif status == "review":
+            df = df[(~blocked_mask) & df["requires_review"].astype(bool)]
+        elif status == "eligible":
+            df = df[(~blocked_mask) & (~df["requires_review"].astype(bool))]
     if min_prob > 0:
         df = df[df["prob_calibrated"] >= min_prob]
     if min_balance is not None:
@@ -222,7 +237,7 @@ def search_leads(
     if search_id and search_id.strip().isdigit():
         df = df[df["row_id"] == int(search_id.strip())]
 
-    allowed_sorts = {"prob_calibrated", "prob_prior_adjusted_diag", "balance", "age", "campaign", "row_id", "rank_holdout"}
+    allowed_sorts = {"prob_calibrated", "prob_prior_adjusted_diag", "balance", "age", "campaign", "previous", "row_id", "rank_holdout"}
     col = sort_by if sort_by in allowed_sorts else "prob_calibrated"
     asc = sort_dir.lower() == "asc"
     df = df.sort_values(col, ascending=asc)

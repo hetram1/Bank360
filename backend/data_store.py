@@ -63,6 +63,7 @@ class Bank360Store:
                 "holdout_pr_auc": sm["holdout_evaluation_calibrated"]["pr_auc"],
                 "gain_at_10pct": gain_10,
                 "gain_at_20pct": gain_20,
+                "capacity_matched_gains": sm["capacity_matched_gains"],
                 "train_base_rate": sm["distribution_shift"]["train_wave"]["base_rate"],
                 "holdout_base_rate": sm["distribution_shift"]["holdout_wave"]["base_rate"],
             },
