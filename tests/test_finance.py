@@ -70,9 +70,10 @@ def test_single_lead_contribution_and_breakeven_hand_calculated() -> None:
     assert port["campaign_expenditure_inr"] == pytest.approx(1_275.0)
     assert port["estimated_contribution_inr"] == pytest.approx(-175.0)
     assert port["cost_per_conversion_inr"] == pytest.approx(6_375.0)
-    assert port["scenario_roi_pct"] == pytest.approx(-13.7, abs=0.1)
+    assert port["primary_roi_pct"] == pytest.approx(-12.7, abs=0.1)
     assert port["scenario_roi_all_in_pct"] == pytest.approx(-12.7, abs=0.1)
-    assert port["annualized_roi_pct"] is not None
+    assert "annualized_roi_pct" not in port
+    assert "scenario_roi_pct" not in port
     assert port["target_achieved"] is False
     assert port["target_gap_inr"] == pytest.approx(10_000.0)
 
@@ -85,7 +86,7 @@ def test_zero_selected_and_invalid_assumptions() -> None:
     assert empty["campaign_expenditure_inr"] == 0.0
     assert empty["estimated_contribution_inr"] == 0.0
     assert empty["cost_per_conversion_inr"] is None
-    assert empty["scenario_roi_pct"] is None
+    assert empty["primary_roi_pct"] is None
 
     with pytest.raises(ValueError):
         FinancialAssumptions(avg_deposit_inr=-100.0).validate()

@@ -193,14 +193,10 @@ def summarize_portfolio(
     total_cost = campaign_spend + exp_servicing
     cac = (campaign_spend / exp_conv) if exp_conv > 1e-9 else None
     all_in_cac = (total_cost / exp_conv) if exp_conv > 1e-9 else None
-    roi = (net_contribution / campaign_spend) if campaign_spend > 1e-9 else None
+    # Single authoritative primary ROI metric: net contribution divided by ALL incremental costs
+    # (campaign expenditure + expected onboarding & servicing costs) over holding period T.
+    # Annualized ROI is intentionally omitted because exact cash-flow timing is not modeled.
     roi_all_in = (net_contribution / total_cost) if total_cost > 1e-9 else None
-    # Annualized ROI computed only when (1 + roi) > 0 and holding_period > 0
-    ann_roi = (
-        float((1.0 + roi) ** (1.0 / a.holding_period_years) - 1.0)
-        if (roi is not None and (1.0 + roi) > 0 and a.holding_period_years > 0)
-        else None
-    )
     avg_breakeven_p = (
         float(np.mean(econ["breakeven_prob"][idx]))
         if n_selected > 0 and np.all(np.isfinite(econ["breakeven_prob"][idx]))
@@ -232,9 +228,8 @@ def summarize_portfolio(
         "cost_per_conversion_inr": round(cac, 2) if cac is not None else None,
         "all_in_cost_per_conversion_inr": round(all_in_cac, 2) if all_in_cac is not None else None,
         "holding_period_years": a.holding_period_years,
-        "scenario_roi_pct": round(roi * 100.0, 1) if roi is not None else None,
+        "primary_roi_pct": round(roi_all_in * 100.0, 1) if roi_all_in is not None else None,
         "scenario_roi_all_in_pct": round(roi_all_in * 100.0, 1) if roi_all_in is not None else None,
-        "annualized_roi_pct": round(ann_roi * 100.0, 1) if ann_roi is not None else None,
         "breakeven_conversions": round(breakeven_conversions, 1) if breakeven_conversions is not None else None,
         "breakeven_probability_avg": round(avg_breakeven_p, 4) if avg_breakeven_p is not None else None,
         "target_deposit_inr": round(target_deposit_inr, 2),

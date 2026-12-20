@@ -418,10 +418,11 @@ def _build_recommendation(
     else:
         headline = f"Target exceeds eligible pool capacity ({_fmt_inr_prose(rev.get('max_achievable_deposit_inr', 0))} max)."
 
+    delta_str = ("+" if delta_vs_trad > 0 else "") + _fmt_inr_prose(delta_vs_trad)
     parts = [
         f"Reaching {opt['contacts_selected']:,} eligible prospects yields an estimated {_fmt_inr_prose(opt['expected_deposit_mobilization_inr'])} in deposits "
         f"and {_fmt_inr_prose(opt['estimated_contribution_inr'])} net contribution over {fin.holding_period_years:g} yrs "
-        f"({_fmt_inr_prose(delta_vs_trad)} vs. Traditional Outreach under the same protection rules)."
+        f"({delta_str} vs. Traditional Outreach under the same protection rules)."
     ]
     if not target_ok and rev["achievable"]:
         parts.append(
@@ -581,7 +582,53 @@ def optimize_campaign(
         max(1, ops.working_days * ops.contacts_per_day),
     )
 
+    # Dynamic resource savings vs. Traditional and Targeted strategies (never hardcoded!)
+    def _pct_delta(opt_v: float, ref_v: float) -> float | None:
+        if ref_v <= 0:
+            return None
+        return round((ref_v - opt_v) / ref_v * 100.0, 1)
+
+    savings_vs_traditional = {
+        "contacts_saved": int(s_trad["contacts_selected"] - s_opt["contacts_selected"]),
+        "contacts_saved_pct": _pct_delta(s_opt["contacts_selected"], s_trad["contacts_selected"]),
+        "campaign_spend_saved_inr": round(s_trad["campaign_expenditure_inr"] - s_opt["campaign_expenditure_inr"], 2),
+        "campaign_spend_saved_pct": _pct_delta(s_opt["campaign_expenditure_inr"], s_trad["campaign_expenditure_inr"]),
+        "total_spend_saved_inr": round(s_trad["total_all_in_cost_inr"] - s_opt["total_all_in_cost_inr"], 2),
+        "contribution_gain_inr": round(s_opt["estimated_contribution_inr"] - s_trad["estimated_contribution_inr"], 2),
+        "deposit_diff_inr": round(s_opt["expected_deposit_mobilization_inr"] - s_trad["expected_deposit_mobilization_inr"], 2),
+    }
+    savings_vs_targeted = {
+        "contacts_saved": int(s_targ["contacts_selected"] - s_opt["contacts_selected"]),
+        "contacts_saved_pct": _pct_delta(s_opt["contacts_selected"], s_targ["contacts_selected"]),
+        "campaign_spend_saved_inr": round(s_targ["campaign_expenditure_inr"] - s_opt["campaign_expenditure_inr"], 2),
+        "campaign_spend_saved_pct": _pct_delta(s_opt["campaign_expenditure_inr"], s_targ["campaign_expenditure_inr"]),
+        "contribution_gain_inr": round(s_opt["estimated_contribution_inr"] - s_targ["estimated_contribution_inr"], 2),
+        "deposit_diff_inr": round(s_opt["expected_deposit_mobilization_inr"] - s_targ["expected_deposit_mobilization_inr"], 2),
+    }
+
+    # Build concise, accurate recommendation (distinguishing maximizing contribution vs. deposits!)
     rec = _build_recommendation(s_opt, s_trad, s_targ, rev, ops, fin, binding, uniform_equiv)
+    if savings_vs_targeted["contacts_saved"] > 0 and savings_vs_targeted["deposit_diff_inr"] < -1.0:
+        rec["tradeoff"] = (
+            f"Maximizing net contribution uses {s_opt['contacts_selected']:,} calls "
+            f"({savings_vs_targeted['contacts_saved_pct']:.1f}% fewer than Targeted Outreach, saving "
+            f"{_fmt_inr_prose(savings_vs_targeted['campaign_spend_saved_inr'])} in campaign spend) "
+            f"and gains {_fmt_inr_prose(savings_vs_targeted['contribution_gain_inr'])} net contribution. "
+            f"Maximizing deposit volume via Targeted Outreach reaches {_fmt_inr_prose(s_targ['expected_deposit_mobilization_inr'])} "
+            f"({ _fmt_inr_prose(abs(savings_vs_targeted['deposit_diff_inr'])) } more deposits) but calls prospects below break-even."
+        )
+    else:
+        rec["tradeoff"] = ""
+
+    if rev_used > 0:
+        rec["conditional_note"] = (
+            f"Totals include {rev_used:,} prospects awaiting manual review — outcomes are conditional on review completion, not pre-authorized."
+        )
+    else:
+        rec["conditional_note"] = ""
+
+    # Determine explicit counts of eligible, review-required-within-eligible, and blocked records
+    ready_eligible_count = int(pol["eligible"].sum()) - int(pol["requires_review"].sum())
 
     preview_selected = []
     preview_excluded = []
@@ -604,7 +651,10 @@ def optimize_campaign(
                 "requires_review": bool(pol["requires_review"][i]),
                 "consent_status_hyp": str(overlay_df.iloc[i]["consent_status"]),
                 "observed_y": int(r["target"]) if "target" in r else None,
-                "drivers": json.loads(r["top_drivers_json"]) if "top_drivers_json" in r and pd.notna(r["top_drivers_json"]) else [],
+                "drivers": [
+                    {**d, "value": "Not previously contacted"} if d.get("feature") == "pdays_clean" and ("pdays" in r and int(r["pdays"]) == -1) else d
+                    for d in (json.loads(r["top_drivers_json"]) if "top_drivers_json" in r and pd.notna(r["top_drivers_json"]) else [])
+                ],
             })
 
         exc_idx = np.flatnonzero(~sel_opt)
@@ -639,9 +689,12 @@ def optimize_campaign(
             else f"Baseline model scores trained on Wave 1 (mean {probs.mean()*100:.1f}% across evaluation pool)."
         ),
         "recommendation": rec,
+        "savings_vs_traditional": savings_vs_traditional,
+        "savings_vs_targeted": savings_vs_targeted,
         "capacity": {
             "raw_rm_capacity": raw_cap,
             "eligible_pool": pol["eligible_count"],
+            "ready_eligible_pool": ready_eligible_count,
             "total_pool": int(len(leads_df)),
             "review_flagged_eligible": pol["review_flagged_eligible"],
             "review_used": rev_used,

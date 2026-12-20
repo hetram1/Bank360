@@ -306,13 +306,17 @@ def compute_grouped_shap(
             fval = raw_vals[r, idx]
             val_str = PLAIN_VALUE_NOTES.get(fname, {}).get(str(fval))
             if val_str is None:
-                val_str = f"€{int(round(float(fval))):,}" if fname == "balance" else (
-                    "Yes" if fname == "was_prev_contacted" and float(fval) > 0 else (
-                        "No" if fname == "was_prev_contacted" else (
-                            str(int(round(float(fval)))) if isinstance(fval, (int, float, np.number)) else str(fval)
-                        )
-                    )
-                )
+                if fname == "pdays_clean":
+                    is_prev = float(raw_vals[r, p_idx_map["was_prev_contacted"]]) > 0 if "was_prev_contacted" in p_idx_map else float(fval) > 0
+                    val_str = f"{int(round(float(fval)))} days" if is_prev else "Not previously contacted"
+                elif fname == "balance":
+                    val_str = f"€{int(round(float(fval))):,}"
+                elif fname == "was_prev_contacted":
+                    val_str = "Yes" if float(fval) > 0 else "No"
+                elif isinstance(fval, (int, float, np.number)):
+                    val_str = str(int(round(float(fval))))
+                else:
+                    val_str = str(fval)
             drivers.append({
                 "feature": fname,
                 "label": FEATURE_LABELS.get(fname, fname),

@@ -169,7 +169,7 @@ REASON_LABELS = {
     "CONSENT_MISSING_BLOCKED": "Consent missing — held (simulated)",
     "OPEN_GRIEVANCE_HOLD": "Open grievance hold (simulated)",
     "COOLING_OFF_PERIOD": "Cooling-off pause (simulated)",
-    "CREDIT_STRESS_SHIELD": "Default or negative balance — review first",
+    "CREDIT_STRESS_SHIELD": "Default or negative balance",
     "UNVERIFIED_CHANNEL": "Unknown contact channel",
     "HIGH_CONTACT_FATIGUE": "Prior attempts exceed contact limit",
     "REVIEW_CAPACITY_LIMIT": "Needs manual review (queue full)",

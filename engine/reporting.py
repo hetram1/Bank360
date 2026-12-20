@@ -67,17 +67,21 @@ def generate_markdown_report(result: dict[str, Any]) -> str:
         f"- **Solver Status:** `{result['solver_label']}`",
         "",
         "## 2. Strategy Comparison (Same Population & Operational Envelope)",
-        "| Strategy | Contacts | Expected Conv. | Deposit Mob. (INR) | Campaign Spend | Est. Contribution | Cost / Conv. | Scenario ROI |",
+        "| Strategy | Contacts | Expected Subs | Deposits (INR) | Campaign Spend | Total Spend* | Net Contrib. | All-In ROI |",
         "| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
     ]
     for key in ("untargeted", "propensity_ranking", "responsible_optimal"):
         s = st[key]
-        roi_str = f"{s['scenario_roi_pct']:.1f}%" if s["scenario_roi_pct"] is not None else "N/A"
+        roi_str = f"{s['primary_roi_pct']:.0f}%" if s["primary_roi_pct"] is not None else "N/A"
         lines.append(
-            f"| {s['label']} | {s['contacts_selected']:,} | {s['expected_conversions']:.1f} | "
+            f"| {s['label']} | {s['contacts_selected']:,} | {s['expected_conversions']:.0f} | "
             f"{_fmt_inr(s['expected_deposit_mobilization_inr'])} | {_fmt_inr(s['campaign_expenditure_inr'])} | "
-            f"{_fmt_inr(s['estimated_contribution_inr'])} | {_fmt_inr(s['cost_per_conversion_inr'])} | {roi_str} |"
+            f"{_fmt_inr(s['total_all_in_cost_inr'])} | {_fmt_inr(s['estimated_contribution_inr'])} | {roi_str} |"
         )
+    lines.append("")
+    lines.append("*Campaign Spend = variable outreach + fixed setup (governed by Campaign Budget). Total Spend = Campaign Spend + expected onboarding & servicing costs (denominator of All-In ROI over the holding period).")
+    if result["recommendation"].get("conditional_note"):
+        lines.append(f"*{result['recommendation']['conditional_note']}*")
 
     lines += [
         "",
@@ -187,18 +191,18 @@ def generate_pdf_report(result: dict[str, Any]) -> bytes:
     story.append(Spacer(1, 8))
 
     story.append(Paragraph("2. Strategy Comparison (Equal Population & Constraints)", h2_s))
-    comp_rows = [["Strategy", "Contacts", "Exp. Conv.", "Deposit Mob.", "Spend", "Est. Contrib.", "CAC", "ROI"]]
+    comp_rows = [["Strategy", "Contacts", "Exp. Subs", "Deposits", "Campaign", "Total Spend", "Net Contrib.", "All-In ROI"]]
     for key in ("untargeted", "propensity_ranking", "responsible_optimal"):
         s = st[key]
         comp_rows.append([
             s["label"],
             f"{s['contacts_selected']:,}",
-            f"{s['expected_conversions']:.1f}",
+            f"{s['expected_conversions']:.0f}",
             _fmt_inr(s["expected_deposit_mobilization_inr"]),
             _fmt_inr(s["campaign_expenditure_inr"]),
+            _fmt_inr(s["total_all_in_cost_inr"]),
             _fmt_inr(s["estimated_contribution_inr"]),
-            _fmt_inr(s["cost_per_conversion_inr"]),
-            f"{s['scenario_roi_pct']:.1f}%" if s["scenario_roi_pct"] is not None else "N/A",
+            f"{s['primary_roi_pct']:.0f}%" if s["primary_roi_pct"] is not None else "N/A",
         ])
     comp_tbl = Table(comp_rows, colWidths=[4.7 * cm, 1.6 * cm, 1.6 * cm, 2.2 * cm, 1.9 * cm, 2.2 * cm, 1.8 * cm, 1.4 * cm])
     comp_tbl.setStyle(TableStyle([
@@ -223,6 +227,8 @@ def generate_pdf_report(result: dict[str, Any]) -> bytes:
         f"= {cap['raw_rm_capacity']:,} capacity | Budget: {_fmt_inr(ops['campaign_budget_inr'])} | Solver: {result['solver_status']}<br/>"
         f"<b>FTP funding spread:</b> Effective FTP credit {sp['effective_ftp_credit_pct']:.2f}% &minus; Deposit cost {sp['deposit_cost_pct']:.2f}% "
         f"&minus; Risk/Ops buffer {sp['risk_ops_drag_pct']:.2f}% = <b>{sp['annual_net_spread_pct']:.2f}% p.a.</b> over {fin['holding_period_years']} yrs.<br/>"
+        f"<b>Conditional status:</b> {result['recommendation']['conditional_note'] or 'All selected prospects clear automated checks (simulated).'}<br/>"
+        f"<b>Budget &amp; ROI basis:</b> Campaign budget covers outreach + fixed setup only. All-In ROI = net contribution &divide; (campaign spend + expected onboarding &amp; servicing) over {fin['holding_period_years']} yrs. Annualized ROI is not reported.<br/>"
         f"<b>Customer Protection Impact:</b> {cor['leads_protected_or_paused']:,} records protected/paused under simulated consent, grievance, review, and contact limits (applied equally across all three strategies).",
         body_s,
     ))

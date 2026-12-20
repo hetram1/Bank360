@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import pytest
 from fastapi.testclient import TestClient
 
 from backend.main import app
@@ -53,6 +54,35 @@ def test_optimize_and_report_exports() -> None:
     pdf = client.post("/api/report/pdf", json=payload)
     assert pdf.status_code == 200
     assert pdf.content[:4] == b"%PDF"
+
+
+def test_pdays_missing_display_regression() -> None:
+    # Row 39989 has pdays == -1 (never previously contacted); must NOT display "0"!
+    res = client.get("/api/leads?search_id=39989").json()
+    assert res["total"] == 1
+    row = res["rows"][0]
+    assert row["pdays"] == -1
+    for d in row["drivers"]:
+        if d["feature"] == "pdays_clean":
+            assert d["value"] == "Not previously contacted"
+
+
+def test_default_planner_savings_and_single_roi_reconcile() -> None:
+    data = client.post("/api/optimize", json={}).json()
+    opt = data["strategies"]["responsible_optimal"]
+    trad = data["strategies"]["untargeted"]
+    targ = data["strategies"]["propensity_ranking"]
+    assert "primary_roi_pct" in opt
+    assert "annualized_roi_pct" not in opt
+    assert "scenario_roi_pct" not in opt
+    # Verify exact dynamic savings math
+    sv_t = data["savings_vs_traditional"]
+    assert sv_t["contacts_saved"] == trad["contacts_selected"] - opt["contacts_selected"]
+    assert sv_t["campaign_spend_saved_inr"] == pytest.approx(trad["campaign_expenditure_inr"] - opt["campaign_expenditure_inr"])
+    # Verify total_all_in_cost = campaign_expenditure + incremental_servicing
+    assert opt["total_all_in_cost_inr"] == pytest.approx(opt["campaign_expenditure_inr"] + opt["incremental_servicing_cost_inr"], abs=0.05)
+    assert opt["primary_roi_pct"] == pytest.approx(round(opt["estimated_contribution_inr"] / opt["total_all_in_cost_inr"] * 100.0, 1))
+    assert data["savings_vs_targeted"]["contacts_saved"] == targ["contacts_selected"] - opt["contacts_selected"]
 
 
 def test_invalid_inputs_rejected() -> None:

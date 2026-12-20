@@ -170,6 +170,22 @@ def policy_framework() -> dict[str, Any]:
     }
 
 
+def _sanitize_drivers(drivers: list[dict[str, Any]], pdays: int) -> list[dict[str, Any]]:
+    """Ensure encoded pdays_clean=0 for never-contacted records (pdays == -1) never shows '0'."""
+    out = []
+    for d in drivers:
+        if d.get("feature") == "pdays_clean":
+            item = dict(d)
+            if pdays == -1:
+                item["value"] = "Not previously contacted"
+            elif isinstance(item.get("value"), str) and not item["value"].endswith("days") and item["value"].isdigit():
+                item["value"] = f"{item['value']} days"
+            out.append(item)
+        else:
+            out.append(d)
+    return out
+
+
 @app.get("/api/leads")
 def search_leads(
     segment: str | None = None,
@@ -215,7 +231,8 @@ def search_leads(
     page = df.iloc[offset : offset + limit]
     rows = []
     for _, r in page.iterrows():
-        drivers = json.loads(r["top_drivers_json"]) if isinstance(r["top_drivers_json"], str) else []
+        raw_drivers = json.loads(r["top_drivers_json"]) if isinstance(r["top_drivers_json"], str) else []
+        drivers = _sanitize_drivers(raw_drivers, int(r["pdays"]))
         rows.append({
             "row_id": int(r["row_id"]),
             "rank_holdout": int(r["rank_holdout"]),
