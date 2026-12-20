@@ -6,6 +6,7 @@ export interface OptimizePayload {
   deposit_target_inr: number
   min_prob_mode: 'calibrated' | 'prior_adjusted_diag'
   skip_negative_ev: boolean
+  objective: 'max_contribution' | 'max_deposits' | 'min_cost_target'
   avg_deposit_inr: number
   holding_period_years: number
   use_ftp_model: boolean

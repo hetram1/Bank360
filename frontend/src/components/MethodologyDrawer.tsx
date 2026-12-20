@@ -24,7 +24,7 @@ export const MethodologyDrawer: React.FC<Props> = ({ open, onClose, sales, quali
       xAxis: { type: 'category', data: sales.capacity_matched_gains.map((g: any) => `${g.capacity_pct}%`), axisLabel: { color: '#64748B', fontSize: 10.5 } },
       yAxis: { type: 'value', name: 'Subs', nameGap: 8, nameTextStyle: { color: '#64748B', fontSize: 10 }, splitLine: { lineStyle: { color: '#F1F5F9' } }, axisLabel: { color: '#64748B', fontSize: 10 } },
       series: [
-        { name: sales.selected_model, type: 'line', smooth: true, symbolSize: 5, data: sales.capacity_matched_gains.map((g: any) => g.model_conversions), lineStyle: { color: '#047857', width: 2 }, itemStyle: { color: '#047857' } },
+        { name: sales.selected_model, type: 'line', smooth: true, symbolSize: 5, data: sales.capacity_matched_gains.map((g: any) => g.model_conversions), lineStyle: { color: '#0B5D47', width: 2 }, itemStyle: { color: '#0B5D47' } },
         { name: 'Random baseline', type: 'line', symbol: 'none', lineStyle: { color: '#94A3B8', type: 'dashed', width: 1.5 }, data: sales.capacity_matched_gains.map((g: any) => g.random_mean_conversions) },
       ],
     }
@@ -41,7 +41,7 @@ export const MethodologyDrawer: React.FC<Props> = ({ open, onClose, sales, quali
       series: [
         { name: 'Ideal', type: 'line', symbol: 'none', lineStyle: { color: '#CBD5E1', type: 'dashed' }, data: [[0, 0], [0.9, 0.9]] },
         { name: 'Unshifted model', type: 'scatter', symbolSize: 8, itemStyle: { color: '#B45309' }, data: sales.reliability_bins_calibrated.map((b: any) => [b.mean_pred, b.observed_rate]) },
-        { name: 'Retrospective shift', type: 'line', symbolSize: 6, itemStyle: { color: '#047857' }, lineStyle: { color: '#047857', width: 2 }, data: sales.holdout_recalibration_diagnostic.reliability_bins.map((b: any) => [b.mean_pred, b.observed_rate]) },
+        { name: 'Retrospective shift', type: 'line', symbolSize: 6, itemStyle: { color: '#0B5D47' }, lineStyle: { color: '#0B5D47', width: 2 }, data: sales.holdout_recalibration_diagnostic.reliability_bins.map((b: any) => [b.mean_pred, b.observed_rate]) },
       ],
     }
   }, [sales])
@@ -75,7 +75,7 @@ export const MethodologyDrawer: React.FC<Props> = ({ open, onClose, sales, quali
               key={id}
               onClick={() => setSection(id)}
               className={`border-b-2 py-3 transition cursor-pointer ${
-                section === id ? 'border-[#047857] text-[#0F172A]' : 'border-transparent text-[#64748B] hover:text-[#0F172A]'
+                section === id ? 'border-[#0B5D47] text-[#111816]' : 'border-transparent text-[#5C635F] hover:text-[#111816]'
               }`}
             >
               {label}

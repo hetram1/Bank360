@@ -2,35 +2,67 @@
 
 @theme {
   --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --color-ink: #0f172a;
-  --color-ink-secondary: #475569;
-  --color-ink-muted: #64748b;
-  --color-canvas: #f8fafc;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Bank360 warm architectural palette */
+  --color-ink: #111816;
+  --color-ink-2: #3d4440;
+  --color-ink-muted: #5c635f;
+  --color-ink-faint: #7b827d;
+
+  --color-canvas: #f7f7f5;
+  --color-rail: #f1f0eb;
   --color-surface: #ffffff;
-  --color-line: #e5e7eb;
-  --color-line-subtle: #f1f5f9;
-  --color-accent: #047857;
-  --color-accent-hover: #065f46;
-  --color-accent-soft: #ecfdf5;
+  --color-tray: #f3f2ed;
+
+  --color-line: #e4e2da;
+  --color-line-subtle: #edebe4;
+
+  --color-pine: #0b5d47;
+  --color-pine-hover: #084736;
+  --color-pine-soft: #eaf3ef;
+  --color-pine-ring: #b9d7cb;
+
+  --color-amber-ink: #92400e;
+  --color-amber-soft: #fef6e7;
+  --color-rose-ink: #9f1239;
+  --color-rose-soft: #fdf2f4;
 }
 
 @layer base {
   html,
   body {
     font-family: var(--font-sans);
-    background-color: #f8fafc;
-    color: #0f172a;
+    background-color: #f7f7f5;
+    color: #111816;
     margin: 0;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  button,
+  select,
+  input {
+    font-family: inherit;
+  }
+
+  :focus-visible {
+    outline: 2px solid #0b5d47;
+    outline-offset: 2px;
   }
 
   .tabular-nums {
+    font-variant-numeric: tabular-nums lining-nums;
+  }
+
+  .mono-id {
+    font-family: var(--font-mono);
     font-variant-numeric: tabular-nums;
   }
 }
 
-/* Subtle refined scrollbars */
+/* Hairline scrollbars */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -39,44 +71,14 @@
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: #d1d5db;
+  background: #cfcdc4;
   border-radius: 999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #9ca3af;
+  background: #aba89c;
 }
 
-/* Clean hairline range control (paired with numeric inputs) */
-input[type="range"].clean-slider {
-  -webkit-appearance: none;
-  appearance: none;
-  height: 3px;
-  border-radius: 999px;
-  background: #e2e8f0;
-  outline: none;
-}
-input[type="range"].clean-slider::-webkit-slider-thumb {
-  -webkit-appearance: none;
-  appearance: none;
-  width: 14px;
-  height: 14px;
-  border-radius: 999px;
-  background: #047857;
-  border: 2px solid #ffffff;
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.25);
-  cursor: pointer;
-}
-input[type="range"].clean-slider::-moz-range-thumb {
-  width: 14px;
-  height: 14px;
-  border-radius: 999px;
-  background: #047857;
-  border: 2px solid #ffffff;
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.25);
-  cursor: pointer;
-}
-
-/* Remove number spinner arrows for crisp financial inputs */
+/* Remove number spinner arrows for clean financial inputs */
 input[type="number"]::-webkit-inner-spin-button,
 input[type="number"]::-webkit-outer-spin-button {
   -webkit-appearance: none;

@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react'
-import { BarChart3, BookOpen, Globe2, LayoutGrid, Menu, Target, Users, X } from 'lucide-react'
+import { BookOpen, Globe2, LayoutGrid, Menu, Target, Users, X } from 'lucide-react'
 import { MethodologyDrawer } from './components/MethodologyDrawer'
-import { PageLoader } from './components/UI'
+import { Bank360Mark, PageLoader } from './components/UI'
 import { CampaignPlanner } from './pages/CampaignPlanner'
 import { Customers } from './pages/Customers'
 import { MarketInsights } from './pages/MarketInsights'
@@ -19,6 +19,7 @@ const NAV_ITEMS: { id: TabId; label: string; icon: React.ComponentType<any> }[] 
 
 export default function App() {
   const [tab, setTab] = useState<TabId>('overview')
+  const [customerSegment, setCustomerSegment] = useState<string>('all')
   const [mobileOpen, setMobileOpen] = useState(false)
   const [methodOpen, setMethodOpen] = useState(false)
   const [overview, setOverview] = useState<any | null>(null)
@@ -52,26 +53,27 @@ export default function App() {
   const ready = overview && customers && sales && markets && policy
 
   return (
-    <div className="min-h-screen flex bg-[#F8FAFC] text-[#0F172A]">
-      {/* Refined Light Sidebar — Stripe / Ramp / Mercury aesthetic */}
+    <div className="min-h-screen flex bg-[#F7F7F5] text-[#111816]">
+      {/* Warm architectural rail — calm, memorable, zero heavy boxes */}
       <aside
-        className={`fixed inset-y-0 left-0 z-40 w-[232px] shrink-0 border-r border-[#E5E7EB] bg-white flex flex-col transition-transform lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-40 w-[224px] shrink-0 border-r border-[#E4E2DA] bg-[#F1F0EB] flex flex-col transition-transform lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 ${
           mobileOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
-        <div className="flex items-center justify-between px-5 py-5">
-          <button onClick={() => setTab('overview')} className="flex items-center gap-2.5 cursor-pointer">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#047857] text-white">
-              <BarChart3 className="h-4 w-4" />
+        <div className="flex items-center justify-between px-5 pt-6 pb-5">
+          <button onClick={() => setTab('overview')} className="flex items-center gap-2.5 cursor-pointer group">
+            <Bank360Mark className="h-7 w-7 transition-transform group-hover:scale-[1.03]" />
+            <div className="text-left leading-none">
+              <div className="text-[16px] font-semibold tracking-[-0.03em] text-[#111816]">Bank360</div>
+              <div className="mt-0.5 text-[10.5px] font-medium text-[#5C635F]">Campaign &amp; Market Desk</div>
             </div>
-            <span className="text-[17px] font-semibold tracking-[-0.025em] text-[#0F172A]">Bank360</span>
           </button>
-          <button onClick={() => setMobileOpen(false)} className="lg:hidden rounded p-1 text-slate-400 hover:text-slate-700">
+          <button onClick={() => setMobileOpen(false)} className="lg:hidden rounded p-1 text-[#5C635F] hover:text-[#111816]">
             <X className="h-5 w-5" />
           </button>
         </div>
 
-        <nav className="flex-1 px-3 py-2 space-y-1">
+        <nav className="flex-1 px-3 py-1 space-y-0.5">
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon
             const active = tab === item.id
@@ -82,30 +84,30 @@ export default function App() {
                   setTab(item.id)
                   setMobileOpen(false)
                 }}
-                className={`flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-[13.5px] font-medium transition cursor-pointer ${
+                className={`relative flex w-full items-center gap-2.5 rounded-md px-3 py-2 text-[13.5px] transition cursor-pointer ${
                   active
-                    ? 'bg-[#F1F5F9] text-[#0F172A]'
-                    : 'text-[#64748B] hover:bg-[#F8FAFC] hover:text-[#0F172A]'
+                    ? 'bg-white text-[#111816] font-semibold shadow-[0_1px_2px_rgba(17,24,22,0.05)] ring-1 ring-[#E4E2DA]'
+                    : 'text-[#525854] font-medium hover:bg-[#E9E7E0]/70 hover:text-[#111816]'
                 }`}
               >
-                <Icon className={`h-4 w-4 shrink-0 ${active ? 'text-[#047857]' : 'text-[#94A3B8]'}`} />
+                {active && <span className="absolute left-0 top-1.5 bottom-1.5 w-[2.5px] rounded-r bg-[#0B5D47]" />}
+                <Icon className={`h-4 w-4 shrink-0 ${active ? 'text-[#0B5D47]' : 'text-[#7B827D]'}`} />
                 <span>{item.label}</span>
               </button>
             )
           })}
         </nav>
 
-        {/* Quiet unobtrusive footer link to Data & Methodology */}
-        <div className="border-t border-[#F1F5F9] p-3">
+        <div className="border-t border-[#E4E2DA] px-3 py-3.5">
           <button
             onClick={() => setMethodOpen(true)}
-            className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-[12.5px] font-medium text-[#64748B] transition hover:bg-[#F8FAFC] hover:text-[#0F172A] cursor-pointer"
+            className="flex w-full items-center gap-2.5 rounded-md px-3 py-2 text-[12.5px] font-medium text-[#525854] transition hover:bg-[#E9E7E0]/70 hover:text-[#111816] cursor-pointer"
           >
-            <BookOpen className="h-4 w-4 text-[#94A3B8]" />
+            <BookOpen className="h-4 w-4 text-[#7B827D]" />
             Data &amp; Methodology
           </button>
-          <p className="mt-2 px-3 text-[11px] leading-snug text-[#94A3B8]">
-            Independent public-data research tool. Not affiliated with any bank.
+          <p className="mt-2 px-3 text-[11px] leading-snug text-[#7B827D]">
+            Independent research tool using public data. Not affiliated with any bank.
           </p>
         </div>
       </aside>
@@ -113,21 +115,22 @@ export default function App() {
       {/* Main Content */}
       <div className="flex-1 min-w-0 flex flex-col">
         {/* Mobile header only */}
-        <div className="lg:hidden sticky top-0 z-30 flex items-center justify-between border-b border-[#E5E7EB] bg-white px-4 py-3">
+        <div className="lg:hidden sticky top-0 z-30 flex items-center justify-between border-b border-[#E4E2DA] bg-[#F1F0EB] px-4 py-3">
           <div className="flex items-center gap-2.5">
-            <button onClick={() => setMobileOpen(true)} className="rounded p-1 text-slate-600 hover:bg-slate-100">
+            <button onClick={() => setMobileOpen(true)} className="rounded p-1 text-[#3D4440] hover:bg-[#E4E2DA]">
               <Menu className="h-5 w-5" />
             </button>
-            <span className="text-[15px] font-semibold text-[#0F172A]">Bank360</span>
+            <Bank360Mark className="h-6 w-6" />
+            <span className="text-[15px] font-semibold tracking-[-0.02em] text-[#111816]">Bank360</span>
           </div>
-          <button onClick={() => setMethodOpen(true)} className="text-[12px] font-medium text-[#64748B]">
+          <button onClick={() => setMethodOpen(true)} className="text-[12px] font-medium text-[#5C635F]">
             Sources
           </button>
         </div>
 
-        <main className="flex-1 w-full max-w-[1360px] mx-auto px-6 py-8 lg:px-10">
+        <main className="flex-1 w-full max-w-[1380px] mx-auto px-6 py-7 lg:px-10 lg:py-8">
           {error && (
-            <div className="mb-6 rounded-xl border border-rose-200 bg-rose-50 p-4 text-[13px] text-rose-800">
+            <div className="mb-6 rounded-lg border border-rose-200 bg-rose-50 p-4 text-[13px] text-rose-800">
               Unable to reach Bank360 API: {error}
             </div>
           )}
@@ -137,9 +140,19 @@ export default function App() {
           ) : (
             <>
               {tab === 'overview' && (
-                <Overview data={overview} onNavigate={setTab} onOpenMethodology={() => setMethodOpen(true)} />
+                <Overview
+                  data={overview}
+                  onNavigate={setTab}
+                  onSelectSegment={(seg) => {
+                    setCustomerSegment(seg)
+                    setTab('customers')
+                  }}
+                  onOpenMethodology={() => setMethodOpen(true)}
+                />
               )}
-              {tab === 'customers' && <Customers data={customers} />}
+              {tab === 'customers' && (
+                <Customers data={customers} initialSegment={customerSegment} onSegmentConsumed={setCustomerSegment} />
+              )}
               {tab === 'planner' && <CampaignPlanner />}
               {tab === 'markets' && <MarketInsights data={markets} />}
             </>
