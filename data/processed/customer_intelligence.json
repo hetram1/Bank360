@@ -4,16 +4,23 @@
   "overall_conversion_rate": 0.117,
   "balance_threshold_eur": 1500.0,
   "median_balance_eur": 448.0,
+  "review_breakdown": {
+    "negative_balance_count": 3766,
+    "default_yes_count": 815,
+    "both_count": 440,
+    "union_count": 4141
+  },
   "pct_high_contact_fatigue": 0.2132,
   "high_fatigue_records": 9641,
   "high_fatigue_conversion_rate": 0.0735,
   "low_touch_conversion_rate": 0.1319,
   "segments": [
     {
-      "segment": "Prior Converters (Warm)",
+      "segment": "Previous Subscribers",
       "code": "SEG-01",
       "order": 1,
-      "color": "#0F766E",
+      "color": "#047857",
+      "summary": "Subscribed in a prior recorded campaign.",
       "records": 1494,
       "record_share": 0.033,
       "conversions": 970,
@@ -35,15 +42,16 @@
       "avg_previous_contacts": 3.06,
       "unknown_contact_share": 0.008,
       "prior_contact_share": 1.0,
-      "engagement_approach": "High-touch Relationship Manager follow-up; confirm liquidity goals, tenure preference, and rollover suitability.",
-      "opportunities": "Historically highest conversion propensity; potential multi-tenure deposit laddering and relationship deepening.",
-      "limitations": "Prior success does not guarantee current investable surplus; no unique customer ID prevents deduplicating repeat households."
+      "engagement_approach": "Personal follow-up to confirm current liquidity needs, preferred tenure, and terms.",
+      "opportunities": "Highest historical response rate; review suitability for renewal or additional deposit options.",
+      "limitations": "Prior subscription does not confirm current surplus funds; records lack unique customer IDs."
     },
     {
-      "segment": "Previously Engaged (Unconverted)",
+      "segment": "Previously Contacted",
       "code": "SEG-02",
       "order": 2,
-      "color": "#B45309",
+      "color": "#0F766E",
+      "summary": "Contacted previously without subscribing.",
       "records": 6248,
       "record_share": 0.1382,
       "conversions": 893,
@@ -65,15 +73,16 @@
       "avg_previous_contacts": 3.21,
       "unknown_contact_share": 0.0091,
       "prior_contact_share": 1.0,
-      "engagement_approach": "Consultative discovery only if consent is active and cooling-off period elapsed; review reason for prior decline first.",
-      "opportunities": "Existing contact history reduces cold-start friction; offer flexible/liquid alternatives rather than repeating the same pitch.",
-      "limitations": "Repeated outbound calls to reluctant prospects erode trust and elevate complaint risk."
+      "engagement_approach": "Check prior decline reason and cooling-off status before making another offer.",
+      "opportunities": "Existing familiarity allows consultative follow-up rather than cold outreach.",
+      "limitations": "Repeat outreach without checking preferences increases fatigue and complaint risk."
     },
     {
-      "segment": "High-Balance Debt-Free Savers",
+      "segment": "Higher-Balance Savers",
       "code": "SEG-03",
       "order": 3,
-      "color": "#1E3A5F",
+      "color": "#0E7490",
+      "summary": "Balance \u2265 \u20ac1,500 with no housing or personal loan recorded.",
       "records": 4033,
       "record_share": 0.0892,
       "conversions": 712,
@@ -95,15 +104,16 @@
       "avg_previous_contacts": 0.0,
       "unknown_contact_share": 0.218,
       "prior_contact_share": 0.0,
-      "engagement_approach": "Advisory financial-planning outreach comparing liquid buffers vs. term deposit lock-ins with clear penalty disclosures.",
-      "opportunities": "Above-Q3 observed balance (>= \u20ac1,500) with no recorded housing/personal loan or default; strong discovery priority.",
-      "limitations": "Average yearly balance is not verified investable cash; emergency-fund needs and external debts are unobserved."
+      "engagement_approach": "Discuss cash needs, lock-in comfort, and early-withdrawal terms before proposing a deposit.",
+      "opportunities": "Stronger historical response than borrowers at comparable balances.",
+      "limitations": "Average yearly balance is not verified investable surplus; external debts are not recorded."
     },
     {
-      "segment": "High-Balance Borrowers",
+      "segment": "Customers with Recorded Loans",
       "code": "SEG-04",
       "order": 4,
-      "color": "#3B5998",
+      "color": "#475569",
+      "summary": "Balance \u2265 \u20ac1,500 with a housing or personal loan on record.",
       "records": 4512,
       "record_share": 0.0998,
       "conversions": 368,
@@ -125,15 +135,16 @@
       "avg_previous_contacts": 0.0,
       "unknown_contact_share": 0.418,
       "prior_contact_share": 0.0002,
-      "engagement_approach": "Holistic balance-sheet conversation: compare net after-tax deposit yield against existing loan cost and prepayment options.",
-      "opportunities": "Dual-relationship records with meaningful balance plus active loan; suitable for bundled cash-management review.",
-      "limitations": "Loan interest rates, tenures, and balances are absent; pitching a deposit over loan prepayment can violate suitability."
+      "engagement_approach": "Review liquidity buffers and existing borrowing costs before offering a locked deposit.",
+      "opportunities": "May benefit from holistic cash-management guidance rather than a single deposit pitch.",
+      "limitations": "Loan rates and remaining balances are absent; repayment may outweigh deposit returns."
     },
     {
-      "segment": "Mid-Balance New Prospects",
+      "segment": "New Prospects",
       "code": "SEG-05",
       "order": 5,
       "color": "#64748B",
+      "summary": "Balance \u20ac0\u2013\u20ac1,499 with no prior campaign outcome recorded.",
       "records": 24783,
       "record_share": 0.5482,
       "conversions": 2112,
@@ -155,15 +166,16 @@
       "avg_previous_contacts": 0.0,
       "unknown_contact_share": 0.3469,
       "prior_contact_share": 0.0002,
-      "engagement_approach": "Low-cost digital awareness or capped outreach (max 1\u20132 attempts); escalate to RM only when model propensity and eligibility justify cost.",
-      "opportunities": "Largest pool of uncontacted records; efficient screening prevents wasting RM hours on low-probability cold calls.",
-      "limitations": "Broad heterogeneous pool (\u20ac0\u2013\u20ac1,499 balance, no prior campaign outcome); higher uncertainty in propensity scores."
+      "engagement_approach": "Use low-cost digital outreach or limit to 1\u20132 calls unless stronger intent is confirmed.",
+      "opportunities": "Largest group; selective outreach avoids spending relationship-manager time on low-fit leads.",
+      "limitations": "Broad, mixed group with limited prior relationship history."
     },
     {
-      "segment": "Credit-Stress / Review First",
+      "segment": "Review Required",
       "code": "SEG-06",
       "order": 6,
-      "color": "#991B1B",
+      "color": "#B45309",
+      "summary": "Recorded credit default or negative average balance.",
       "records": 4141,
       "record_share": 0.0916,
       "conversions": 234,
@@ -185,9 +197,9 @@
       "avg_previous_contacts": 0.39,
       "unknown_contact_share": 0.3837,
       "prior_contact_share": 0.1232,
-      "engagement_approach": "Exclude from outbound term-deposit sales campaigns; route only to financial-health support or manual suitability review if initiated by customer.",
-      "opportunities": "No outbound FD pitch target \u2014 protects customer welfare and preserves RM capacity for appropriate segments.",
-      "limitations": "Negative average balance may reflect temporary overdraft timing; verify current account standing before permanent status changes."
+      "engagement_approach": "Hold outbound deposit campaigns and verify current account standing before any offer.",
+      "opportunities": "Protects customers and keeps team capacity focused on appropriate prospects.",
+      "limitations": "Negative average balance alone does not diagnose financial stress \u2014 verify account status."
     }
   ],
   "poutcome_breakdown": [
@@ -766,76 +778,76 @@
   ],
   "segment_regime_stability": [
     {
-      "segment": "Credit-Stress / Review First",
-      "regime": "Wave 1 (2008-05 to 2009-04)",
-      "records": 3443,
-      "conversion_rate": 0.047051989544002325
-    },
-    {
-      "segment": "Credit-Stress / Review First",
-      "regime": "Wave 2 (2009-05 to 2010-11)",
-      "records": 698,
-      "conversion_rate": 0.10315186246418338
-    },
-    {
-      "segment": "High-Balance Borrowers",
+      "segment": "Customers with Recorded Loans",
       "regime": "Wave 1 (2008-05 to 2009-04)",
       "records": 3905,
       "conversion_rate": 0.06709346991037132
     },
     {
-      "segment": "High-Balance Borrowers",
+      "segment": "Customers with Recorded Loans",
       "regime": "Wave 2 (2009-05 to 2010-11)",
       "records": 607,
       "conversion_rate": 0.17462932454695224
     },
     {
-      "segment": "High-Balance Debt-Free Savers",
+      "segment": "Higher-Balance Savers",
       "regime": "Wave 1 (2008-05 to 2009-04)",
       "records": 3153,
       "conversion_rate": 0.11290834126228988
     },
     {
-      "segment": "High-Balance Debt-Free Savers",
+      "segment": "Higher-Balance Savers",
       "regime": "Wave 2 (2009-05 to 2010-11)",
       "records": 880,
       "conversion_rate": 0.40454545454545454
     },
     {
-      "segment": "Mid-Balance New Prospects",
+      "segment": "New Prospects",
       "regime": "Wave 1 (2008-05 to 2009-04)",
       "records": 20917,
       "conversion_rate": 0.06162451594396902
     },
     {
-      "segment": "Mid-Balance New Prospects",
+      "segment": "New Prospects",
       "regime": "Wave 2 (2009-05 to 2010-11)",
       "records": 3866,
       "conversion_rate": 0.21288153129849974
     },
     {
-      "segment": "Previously Engaged (Unconverted)",
-      "regime": "Wave 1 (2008-05 to 2009-04)",
-      "records": 2612,
-      "conversion_rate": 0.057044410413476264
-    },
-    {
-      "segment": "Previously Engaged (Unconverted)",
-      "regime": "Wave 2 (2009-05 to 2010-11)",
-      "records": 3636,
-      "conversion_rate": 0.20462046204620463
-    },
-    {
-      "segment": "Prior Converters (Warm)",
+      "segment": "Previous Subscribers",
       "regime": "Wave 1 (2008-05 to 2009-04)",
       "records": 147,
       "conversion_rate": 0.35374149659863946
     },
     {
-      "segment": "Prior Converters (Warm)",
+      "segment": "Previous Subscribers",
       "regime": "Wave 2 (2009-05 to 2010-11)",
       "records": 1347,
       "conversion_rate": 0.6815144766146993
+    },
+    {
+      "segment": "Previously Contacted",
+      "regime": "Wave 1 (2008-05 to 2009-04)",
+      "records": 2612,
+      "conversion_rate": 0.057044410413476264
+    },
+    {
+      "segment": "Previously Contacted",
+      "regime": "Wave 2 (2009-05 to 2010-11)",
+      "records": 3636,
+      "conversion_rate": 0.20462046204620463
+    },
+    {
+      "segment": "Review Required",
+      "regime": "Wave 1 (2008-05 to 2009-04)",
+      "records": 3443,
+      "conversion_rate": 0.047051989544002325
+    },
+    {
+      "segment": "Review Required",
+      "regime": "Wave 2 (2009-05 to 2010-11)",
+      "records": 698,
+      "conversion_rate": 0.10315186246418338
     }
   ],
   "clustering_diagnostic": {

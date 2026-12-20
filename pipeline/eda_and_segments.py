@@ -25,81 +25,87 @@ DUCKDB_PATH = DATA_PROCESSED / "bank360.duckdb"
 BALANCE_HIGH_THRESHOLD_EUR = 1500.0  # Justified just above Q3 (€1,428) for clean banking usability
 
 SEGMENT_METADATA: dict[str, dict[str, Any]] = {
-    "Prior Converters (Warm)": {
+    "Previous Subscribers": {
         "order": 1,
         "code": "SEG-01",
-        "color": "#0F766E",
-        "engagement_approach": "High-touch Relationship Manager follow-up; confirm liquidity goals, tenure preference, and rollover suitability.",
-        "opportunities": "Historically highest conversion propensity; potential multi-tenure deposit laddering and relationship deepening.",
-        "limitations": "Prior success does not guarantee current investable surplus; no unique customer ID prevents deduplicating repeat households.",
+        "color": "#047857",
+        "summary": "Subscribed in a prior recorded campaign.",
+        "engagement_approach": "Personal follow-up to confirm current liquidity needs, preferred tenure, and terms.",
+        "opportunities": "Highest historical response rate; review suitability for renewal or additional deposit options.",
+        "limitations": "Prior subscription does not confirm current surplus funds; records lack unique customer IDs.",
     },
-    "Previously Engaged (Unconverted)": {
+    "Previously Contacted": {
         "order": 2,
         "code": "SEG-02",
-        "color": "#B45309",
-        "engagement_approach": "Consultative discovery only if consent is active and cooling-off period elapsed; review reason for prior decline first.",
-        "opportunities": "Existing contact history reduces cold-start friction; offer flexible/liquid alternatives rather than repeating the same pitch.",
-        "limitations": "Repeated outbound calls to reluctant prospects erode trust and elevate complaint risk.",
+        "color": "#0F766E",
+        "summary": "Contacted previously without subscribing.",
+        "engagement_approach": "Check prior decline reason and cooling-off status before making another offer.",
+        "opportunities": "Existing familiarity allows consultative follow-up rather than cold outreach.",
+        "limitations": "Repeat outreach without checking preferences increases fatigue and complaint risk.",
     },
-    "High-Balance Debt-Free Savers": {
+    "Higher-Balance Savers": {
         "order": 3,
         "code": "SEG-03",
-        "color": "#1E3A5F",
-        "engagement_approach": "Advisory financial-planning outreach comparing liquid buffers vs. term deposit lock-ins with clear penalty disclosures.",
-        "opportunities": "Above-Q3 observed balance (>= €1,500) with no recorded housing/personal loan or default; strong discovery priority.",
-        "limitations": "Average yearly balance is not verified investable cash; emergency-fund needs and external debts are unobserved.",
+        "color": "#0E7490",
+        "summary": "Balance ≥ €1,500 with no housing or personal loan recorded.",
+        "engagement_approach": "Discuss cash needs, lock-in comfort, and early-withdrawal terms before proposing a deposit.",
+        "opportunities": "Stronger historical response than borrowers at comparable balances.",
+        "limitations": "Average yearly balance is not verified investable surplus; external debts are not recorded.",
     },
-    "High-Balance Borrowers": {
+    "Customers with Recorded Loans": {
         "order": 4,
         "code": "SEG-04",
-        "color": "#3B5998",
-        "engagement_approach": "Holistic balance-sheet conversation: compare net after-tax deposit yield against existing loan cost and prepayment options.",
-        "opportunities": "Dual-relationship records with meaningful balance plus active loan; suitable for bundled cash-management review.",
-        "limitations": "Loan interest rates, tenures, and balances are absent; pitching a deposit over loan prepayment can violate suitability.",
+        "color": "#475569",
+        "summary": "Balance ≥ €1,500 with a housing or personal loan on record.",
+        "engagement_approach": "Review liquidity buffers and existing borrowing costs before offering a locked deposit.",
+        "opportunities": "May benefit from holistic cash-management guidance rather than a single deposit pitch.",
+        "limitations": "Loan rates and remaining balances are absent; repayment may outweigh deposit returns.",
     },
-    "Mid-Balance New Prospects": {
+    "New Prospects": {
         "order": 5,
         "code": "SEG-05",
         "color": "#64748B",
-        "engagement_approach": "Low-cost digital awareness or capped outreach (max 1–2 attempts); escalate to RM only when model propensity and eligibility justify cost.",
-        "opportunities": "Largest pool of uncontacted records; efficient screening prevents wasting RM hours on low-probability cold calls.",
-        "limitations": "Broad heterogeneous pool (€0–€1,499 balance, no prior campaign outcome); higher uncertainty in propensity scores.",
+        "summary": "Balance €0–€1,499 with no prior campaign outcome recorded.",
+        "engagement_approach": "Use low-cost digital outreach or limit to 1–2 calls unless stronger intent is confirmed.",
+        "opportunities": "Largest group; selective outreach avoids spending relationship-manager time on low-fit leads.",
+        "limitations": "Broad, mixed group with limited prior relationship history.",
     },
-    "Credit-Stress / Review First": {
+    "Review Required": {
         "order": 6,
         "code": "SEG-06",
-        "color": "#991B1B",
-        "engagement_approach": "Exclude from outbound term-deposit sales campaigns; route only to financial-health support or manual suitability review if initiated by customer.",
-        "opportunities": "No outbound FD pitch target — protects customer welfare and preserves RM capacity for appropriate segments.",
-        "limitations": "Negative average balance may reflect temporary overdraft timing; verify current account standing before permanent status changes.",
+        "color": "#B45309",
+        "summary": "Recorded credit default or negative average balance.",
+        "engagement_approach": "Hold outbound deposit campaigns and verify current account standing before any offer.",
+        "opportunities": "Protects customers and keeps team capacity focused on appropriate prospects.",
+        "limitations": "Negative average balance alone does not diagnose financial stress — verify account status.",
     },
 }
 
 
 def assign_segments(df: pd.DataFrame) -> pd.Series:
-    """Assign MECE, non-discriminatory relationship-and-financial-profile segments."""
-    is_stress = (df["default"] == "yes") | (df["balance"] < 0)
+    """Assign mutually exclusive, non-demographic segments ordered with protection checks first."""
+    is_review = (df["default"] == "yes") | (df["balance"] < 0)
     is_prior_success = df["poutcome"] == "success"
     is_prior_other = df["poutcome"].isin(["failure", "other"])
     is_high_bal = df["balance"] >= BALANCE_HIGH_THRESHOLD_EUR
     has_loan = (df["housing"] == "yes") | (df["loan"] == "yes")
 
     conditions = [
-        is_stress,
+        is_review,
         is_prior_success,
         is_prior_other,
         is_high_bal & (~has_loan),
         is_high_bal & has_loan,
     ]
     choices = [
-        "Credit-Stress / Review First",
-        "Prior Converters (Warm)",
-        "Previously Engaged (Unconverted)",
-        "High-Balance Debt-Free Savers",
-        "High-Balance Borrowers",
+        "Review Required",
+        "Previous Subscribers",
+        "Previously Contacted",
+        "Higher-Balance Savers",
+        "Customers with Recorded Loans",
     ]
     return pd.Series(
-        np.select(conditions, choices, default="Mid-Balance New Prospects"),
+        np.select(conditions, choices, default="New Prospects"),
         index=df.index,
         name="segment",
     )
@@ -206,6 +212,7 @@ def run_customer_intelligence() -> dict[str, Any]:
             "code": meta["code"],
             "order": meta["order"],
             "color": meta["color"],
+            "summary": meta["summary"],
             "records": n,
             "record_share": round(n / total_n, 4),
             "conversions": pos,
@@ -350,6 +357,12 @@ def run_customer_intelligence() -> dict[str, Any]:
         "overall_conversion_rate": round(total_pos / total_n, 4),
         "balance_threshold_eur": BALANCE_HIGH_THRESHOLD_EUR,
         "median_balance_eur": round(float(df["balance"].median()), 1),
+        "review_breakdown": {
+            "negative_balance_count": int((df["balance"] < 0).sum()),
+            "default_yes_count": int((df["default"] == "yes").sum()),
+            "both_count": int(((df["balance"] < 0) & (df["default"] == "yes")).sum()),
+            "union_count": int(((df["balance"] < 0) | (df["default"] == "yes")).sum()),
+        },
         "pct_high_contact_fatigue": round(high_fatigue_n / total_n, 4),
         "high_fatigue_records": high_fatigue_n,
         "high_fatigue_conversion_rate": round(high_fatigue_rate, 4),
