@@ -1,287 +1,339 @@
-import React, { useMemo } from 'react'
+import React, { useMemo, useState } from 'react'
 import { ArrowRight } from 'lucide-react'
 import { EChart } from '../components/EChart'
-import { MetricStat, Panel } from '../components/UI'
+import { Panel, SectionEyebrow } from '../components/UI'
 import { fmtFromCrore, fmtNum, fmtPct } from '../utils/format'
 
 interface Props {
   data: any
   onNavigate: (tab: 'overview' | 'customers' | 'planner' | 'markets') => void
+  onSelectSegment?: (seg: string) => void
   onOpenMethodology: () => void
 }
 
-export const Overview: React.FC<Props> = ({ data, onNavigate, onOpenMethodology }) => {
+const EXPLORE_PCTS = [5, 10, 15, 20, 30, 50]
+
+export const Overview: React.FC<Props> = ({ data, onNavigate, onSelectSegment, onOpenMethodology }) => {
   const { data_summary: ds, sales_headline: sh, segment_highlights: segs, india_headline: ih } = data
-  const g10 = sh.gain_at_10pct
-  const g20 = sh.gain_at_20pct
+  const [capPct, setCapPct] = useState<number>(10)
 
-  const comparisonOpt = useMemo(() => ({
-    tooltip: {
-      trigger: 'axis',
-      axisPointer: { type: 'shadow' },
-      backgroundColor: '#0F172A',
-      borderWidth: 0,
-      textStyle: { color: '#fff', fontSize: 12 },
-      formatter: (params: any) => {
-        const i = params[0].dataIndex
-        const g = i === 0 ? g10 : g20
-        return `<div style="font-weight:600;margin-bottom:4px">Top ${g.capacity_pct}% outreach (${fmtNum(g.capacity_k)} calls)</div>
-          <div>Targeted outreach: <b>${fmtNum(g.model_conversions)}</b> subscriptions</div>
-          <div>Traditional random: <b>${Math.round(g.random_mean_conversions).toLocaleString('en-IN')}</b> subscriptions</div>
-          <div>Difference: <b>+${Math.round(g.incremental_conversions)}</b> (${g.lift.toFixed(2)}× historical lift)</div>`
-      },
-    },
-    legend: { top: 0, left: 'left', itemWidth: 10, itemHeight: 10, textStyle: { color: '#475569', fontSize: 12 } },
-    grid: { top: 44, right: 16, bottom: 32, left: 48 },
-    xAxis: {
-      type: 'category',
-      data: [`10% capacity (${fmtNum(g10.capacity_k)} calls)`, `20% capacity (${fmtNum(g20.capacity_k)} calls)`],
-      axisLabel: { color: '#334155', fontSize: 12 },
-      axisLine: { lineStyle: { color: '#E5E7EB' } },
-      axisTick: { show: false },
-    },
-    yAxis: {
-      type: 'value',
-      splitNumber: 4,
-      splitLine: { lineStyle: { color: '#F1F5F9' } },
-      axisLabel: { color: '#64748B', fontSize: 11 },
-    },
-    series: [
-      {
-        name: 'Traditional outreach',
-        type: 'bar',
-        barWidth: 36,
-        barGap: '22%',
-        data: [Math.round(g10.random_mean_conversions), Math.round(g20.random_mean_conversions)],
-        itemStyle: { color: '#CBD5E1', borderRadius: [5, 5, 0, 0] },
-        label: { show: true, position: 'top', color: '#64748B', fontSize: 12, fontWeight: 500, formatter: (p: any) => fmtNum(p.value) },
-      },
-      {
-        name: 'Targeted outreach',
-        type: 'bar',
-        barWidth: 36,
-        data: [g10.model_conversions, g20.model_conversions],
-        itemStyle: { color: '#047857', borderRadius: [5, 5, 0, 0] },
-        label: { show: true, position: 'top', color: '#047857', fontSize: 12, fontWeight: 600, formatter: (p: any) => fmtNum(p.value) },
-      },
-    ],
-  }), [g10, g20])
+  const gains: any[] = sh.capacity_matched_gains || [sh.gain_at_10pct, sh.gain_at_20pct]
+  const seriesPoints = useMemo(
+    () => gains.filter((g) => EXPLORE_PCTS.includes(Math.round(g.capacity_pct))),
+    [gains]
+  )
+  const active = useMemo(
+    () => seriesPoints.find((g) => Math.round(g.capacity_pct) === capPct) || sh.gain_at_10pct,
+    [seriesPoints, capPct, sh.gain_at_10pct]
+  )
 
-  const segOpt = useMemo(() => ({
-    tooltip: {
-      trigger: 'axis',
-      axisPointer: { type: 'shadow' },
-      backgroundColor: '#0F172A',
-      borderWidth: 0,
-      textStyle: { color: '#fff', fontSize: 12 },
-      formatter: (p: any) => {
-        const s = segs[p[0].dataIndex]
-        return `<div style="font-weight:600;margin-bottom:3px">${s.segment}</div>
-          <div>Response rate: <b>${(s.conversion_rate * 100).toFixed(1)}%</b></div>
-          <div>Records: <b>${fmtNum(s.records)}</b></div>`
+  const chartOpt = useMemo(() => {
+    const activeIdx = seriesPoints.findIndex((g) => Math.round(g.capacity_pct) === capPct)
+    return {
+      tooltip: {
+        trigger: 'axis',
+        axisPointer: { type: 'shadow' },
+        backgroundColor: '#111816',
+        borderWidth: 0,
+        textStyle: { color: '#F7F7F5', fontSize: 12 },
+        formatter: (params: any) => {
+          const g = seriesPoints[params[0].dataIndex]
+          const rMean = Math.round(g.random_mean_conversions)
+          return `<div style="font-weight:600;margin-bottom:4px">Top ${g.capacity_pct}% outreach (${fmtNum(g.capacity_k)} calls)</div>
+            <div>Ranked selection: <b>${fmtNum(g.model_conversions)}</b> (${(g.model_precision * 100).toFixed(1)}% hit rate)</div>
+            <div>Random selection: <b>${fmtNum(rMean)}</b> (${(g.random_precision * 100).toFixed(1)}% hit rate)</div>
+            <div style="color:#A7D3C2;margin-top:2px">+${fmtNum(Math.round(g.incremental_conversions))} subscriptions · ${g.lift.toFixed(2)}× lift</div>`
+        },
       },
-    },
-    grid: { top: 24, right: 48, bottom: 20, left: 205 },
-    xAxis: {
-      type: 'value',
-      max: 72,
-      splitNumber: 3,
-      axisLabel: { formatter: '{value}%', color: '#64748B', fontSize: 11 },
-      splitLine: { lineStyle: { color: '#F1F5F9' } },
-    },
-    yAxis: {
-      type: 'category',
-      inverse: true,
-      data: segs.map((s: any) => s.segment),
-      axisLabel: { color: '#1E293B', fontSize: 12 },
-      axisLine: { show: false },
-      axisTick: { show: false },
-    },
-    series: [
-      {
-        type: 'bar',
-        barWidth: 16,
-        data: segs.map((s: any) => ({
-          value: +(s.conversion_rate * 100).toFixed(1),
-          itemStyle: { color: s.segment === 'Review Required' ? '#D97706' : s.conversion_rate >= ds.overall_conversion_rate ? '#047857' : '#94A3B8', borderRadius: [0, 4, 4, 0] },
-        })),
-        label: {
-          show: true,
-          position: 'right',
-          formatter: '{c}%',
-          color: '#334155',
+      legend: { top: 0, right: 0, itemWidth: 10, itemHeight: 10, textStyle: { color: '#5C635F', fontSize: 11.5 } },
+      grid: { top: 34, right: 12, bottom: 28, left: 44 },
+      xAxis: {
+        type: 'category',
+        data: seriesPoints.map((g) => `${g.capacity_pct}%`),
+        axisLabel: {
+          color: (v: string) => (v === `${capPct}%` ? '#111816' : '#5C635F'),
+          fontWeight: (v: string) => (v === `${capPct}%` ? 700 : 400),
           fontSize: 11.5,
-          fontWeight: 500,
-          backgroundColor: '#FFFFFF',
-          padding: [1, 3],
-          borderRadius: 2,
         },
-        z: 10,
-        markLine: {
-          silent: true,
-          symbol: 'none',
-          z: 0,
-          lineStyle: { color: '#94A3B8', type: 'dashed', width: 1 },
-          label: { formatter: `Avg ${fmtPct(ds.overall_conversion_rate)}`, position: 'start', distance: 6, color: '#64748B', fontSize: 10.5 },
-          data: [{ xAxis: +(ds.overall_conversion_rate * 100).toFixed(1) }],
-        },
+        axisLine: { lineStyle: { color: '#E4E2DA' } },
+        axisTick: { show: false },
       },
-    ],
-  }), [segs, ds])
+      yAxis: {
+        type: 'value',
+        splitNumber: 4,
+        splitLine: { lineStyle: { color: '#EFECE6' } },
+        axisLabel: { color: '#7B827D', fontSize: 11 },
+      },
+      series: [
+        {
+          name: 'Random selection',
+          type: 'bar',
+          barMaxWidth: 24,
+          barGap: '20%',
+          itemStyle: { color: '#9CA19B' },
+          data: seriesPoints.map((g, i) => ({
+            value: Math.round(g.random_mean_conversions),
+            itemStyle: {
+              color: i === activeIdx ? '#9CA19B' : '#DCDAD2',
+              borderRadius: [3, 3, 0, 0],
+            },
+          })),
+        },
+        {
+          name: 'Ranked selection',
+          type: 'bar',
+          barMaxWidth: 24,
+          itemStyle: { color: '#0B5D47' },
+          data: seriesPoints.map((g, i) => ({
+            value: g.model_conversions,
+            itemStyle: {
+              color: i === activeIdx ? '#0B5D47' : '#BDD4C9',
+              borderRadius: [3, 3, 0, 0],
+            },
+            label: {
+              show: i === activeIdx,
+              position: 'top',
+              formatter: (p: any) => fmtNum(p.value),
+              color: '#0B5D47',
+              fontSize: 11.5,
+              fontWeight: 700,
+            },
+          })),
+        },
+      ],
+    }
+  }, [seriesPoints, capPct])
 
-  const extraSubs10 = Math.round(g10.incremental_conversions)
+  const extraSubs = Math.round(active.incremental_conversions)
+  const randSubs = Math.round(active.random_mean_conversions)
+  const orderedSegs = useMemo(
+    () => [...segs].sort((a: any, b: any) => b.conversion_rate - a.conversion_rate),
+    [segs]
+  )
 
   return (
-    <div className="space-y-8">
-      {/* Calm, direct hero */}
+    <div className="space-y-6">
+      {/* Compact editorial header */}
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-[30px] font-semibold tracking-[-0.03em] text-[#0F172A] leading-tight">
-            Banking opportunities, at a glance.
+          <h1 className="text-[29px] font-semibold tracking-[-0.032em] text-[#111816] leading-tight">
+            Decide who to call—and why.
           </h1>
-          <p className="mt-1.5 text-[14.5px] text-[#475569]">
-            Prioritize deposit outreach, plan team capacity, and explore Indian banking markets with transparent evidence.
+          <p className="mt-1 text-[14px] text-[#5C635F]">
+            Compare outreach priority rules, plan limited team capacity, and review Indian deposit markets.
           </p>
         </div>
         <button
           onClick={() => onNavigate('planner')}
-          className="inline-flex items-center gap-2 rounded-lg bg-[#047857] px-5 py-2.5 text-[13.5px] font-semibold text-white transition hover:bg-[#065F46] cursor-pointer"
+          className="inline-flex items-center gap-2 rounded-md bg-[#111816] px-4 py-2.5 text-[13px] font-semibold text-white transition hover:bg-[#0B5D47] cursor-pointer"
         >
-          Plan a campaign
-          <ArrowRight className="h-4 w-4" />
+          Open Campaign Planner
+          <ArrowRight className="h-3.5 w-3.5" />
         </button>
       </div>
 
-      {/* Flat horizontal KPI strip — zero card-in-card clutter */}
-      <div className="grid grid-cols-2 gap-6 border-y border-[#E5E7EB] py-6 lg:grid-cols-4">
-        <MetricStat
-          label="Campaign records reviewed"
-          value={fmtNum(ds.campaign_records)}
-          detail={`${fmtPct(ds.overall_conversion_rate)} overall historical subscription rate`}
-        />
-        <MetricStat
-          label="Targeted vs. traditional lift"
-          value={`${g10.lift.toFixed(2)}×`}
-          detail={`At 10% capacity (${fmtNum(g10.capacity_k)} calls) · historical eval`}
-          tone="emerald"
-        />
-        <MetricStat
-          label="Additional subscriptions"
-          value={`+${fmtNum(extraSubs10)}`}
-          detail={`${fmtNum(g10.model_conversions)} targeted vs. ${Math.round(g10.random_mean_conversions)} random`}
-          tone="emerald"
-        />
-        <MetricStat
-          label="India SCB deposits (Mar 2025)"
-          value={fmtFromCrore(ih.all_india_deposits_2025_cr)}
-          detail={`+${fmtPct(ih.all_india_deposit_yoy)} year-on-year · C-D ${fmtPct(ih.all_india_cd_ratio)}`}
-        />
-      </div>
-
-      {/* Primary Insight: Targeted vs Traditional + Segments */}
-      <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
-        <Panel
-          title="Targeted vs. traditional outreach"
-          description={`Historical evaluation at equal capacity (n=${fmtNum(ds.holdout_records)}) — not proven live uplift.`}
-          className="xl:col-span-6"
-          bodyClassName="px-6 pb-5 pt-4"
-        >
-          <EChart option={comparisonOpt} height={275} />
-        </Panel>
-
-        <Panel
-          title="Most promising customer segments"
-          description="Historical subscription rate by relationship and balance profile."
-          action={
-            <button onClick={() => onNavigate('customers')} className="text-[12.5px] font-medium text-[#047857] hover:text-[#065F46] cursor-pointer">
-              View customers →
-            </button>
-          }
-          className="xl:col-span-6"
-          bodyClassName="px-6 pb-5 pt-4"
-        >
-          <EChart option={segOpt} height={275} />
-        </Panel>
-      </div>
-
-      {/* Actionable takeaway + compact India snapshot */}
-      <div className="grid grid-cols-1 gap-6 items-stretch xl:grid-cols-12">
-        <div className="xl:col-span-7 flex flex-col justify-between rounded-xl border border-emerald-200/80 bg-emerald-50/45 p-5">
+      {/* Single Hero Narrative — Interactive Capacity Explorer (zero repetition!) */}
+      <section className="rounded-lg border border-[#E4E2DA] bg-white overflow-hidden">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#EDEBE4] px-6 py-4">
           <div>
-            <div className="text-[11px] font-semibold uppercase tracking-[0.07em] text-[#047857]">Key Takeaway</div>
-            <p className="mt-1.5 text-[16.5px] font-medium leading-snug text-[#0F172A]">
-              Focusing the first 10% of calls on non-demographic relationship signals captured{' '}
-              <span className="text-[#047857]">{fmtNum(g10.model_conversions)} subscriptions</span> instead of{' '}
-              {Math.round(g10.random_mean_conversions)} from random outreach.
-            </p>
-            <div className="mt-4 grid grid-cols-3 gap-3 rounded-lg border border-emerald-200/60 bg-white/80 px-4 py-3 tabular-nums">
-              <div>
-                <div className="text-[11px] font-medium text-[#475569]">Random @ 10%</div>
-                <div className="mt-0.5 text-[18px] font-semibold text-[#334155]">{Math.round(g10.random_mean_conversions)}</div>
-                <div className="text-[11px] text-[#64748B]">{fmtNum(g10.capacity_k)} calls</div>
-              </div>
-              <div className="border-l border-emerald-100 pl-3">
-                <div className="text-[11px] font-medium text-[#475569]">Targeted @ 10%</div>
-                <div className="mt-0.5 text-[18px] font-semibold text-[#047857]">{fmtNum(g10.model_conversions)}</div>
-                <div className="text-[11px] text-[#047857]">+{fmtNum(extraSubs10)} more</div>
-              </div>
-              <div className="border-l border-emerald-100 pl-3">
-                <div className="text-[11px] font-medium text-[#475569]">Historical lift</div>
-                <div className="mt-0.5 text-[18px] font-semibold text-[#0F172A]">{g10.lift.toFixed(2)}×</div>
-                <div className="text-[11px] text-[#64748B]">At 20%: {g20.lift.toFixed(2)}×</div>
-              </div>
-            </div>
-            <p className="mt-3 text-[12.5px] leading-relaxed text-[#475569]">
-              Higher-balance savers without recorded loans responded at more than double the rate of borrowers with similar balances. Adjust costs, funding spread, and consent rules in Campaign Planner to turn this ranking into a feasible plan.
+            <h2 className="text-[14.5px] font-semibold tracking-[-0.015em] text-[#111816]">
+              Ranked vs. random outreach across call capacity
+            </h2>
+            <p className="mt-0.5 text-[12px] text-[#5C635F]">
+              Historical evaluation on {fmtNum(ds.holdout_records)} records ({fmtPct(ds.holdout_base_rate)} base positive rate) — not proven live uplift.
             </p>
           </div>
-          <div className="mt-4 flex flex-wrap items-center gap-4 border-t border-emerald-200/60 pt-3">
-            <button
-              onClick={() => onNavigate('planner')}
-              className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-[#047857] hover:text-[#065F46] cursor-pointer"
-            >
-              Open Campaign Planner <ArrowRight className="h-3.5 w-3.5" />
-            </button>
-            <button
-              onClick={onOpenMethodology}
-              className="text-[12.5px] font-medium text-[#475569] hover:text-[#0F172A] cursor-pointer"
-            >
-              Review data sources &amp; evaluation details
-            </button>
+          <div className="flex items-center rounded-md bg-[#F1F0EB] p-0.5" role="group" aria-label="Outreach capacity percentage">
+            {EXPLORE_PCTS.map((pct) => (
+              <button
+                key={pct}
+                type="button"
+                onClick={() => setCapPct(pct)}
+                className={`rounded px-2.5 py-1 text-[12px] font-medium tabular-nums transition cursor-pointer ${
+                  capPct === pct
+                    ? 'bg-white text-[#111816] shadow-[0_1px_2px_rgba(17,24,22,0.08)]'
+                    : 'text-[#5C635F] hover:text-[#111816]'
+                }`}
+              >
+                {pct}%
+              </button>
+            ))}
           </div>
         </div>
 
-        <Panel
-          title="Indian banking snapshot"
-          description="Official state-level deposits (end-March 2025)."
-          action={
-            <button onClick={() => onNavigate('markets')} className="text-[12.5px] font-medium text-[#047857] hover:text-[#065F46] cursor-pointer">
-              Market Insights →
-            </button>
-          }
-          className="xl:col-span-5"
-          bodyClassName="px-6 pb-4 pt-3"
-        >
-          <div className="divide-y divide-[#F1F5F9]">
-            {ih.top_screened_states.slice(0, 4).map((st: any) => (
-              <div key={st.name} className="flex items-center justify-between py-2.5 text-[13px]">
+        <div className="grid grid-cols-1 lg:grid-cols-12">
+          {/* Focused numeric reading for active capacity */}
+          <div className="lg:col-span-5 flex flex-col justify-between p-6 lg:border-r lg:border-[#EDEBE4]">
+            <div>
+              <SectionEyebrow>At top {active.capacity_pct}% capacity · {fmtNum(active.capacity_k)} calls</SectionEyebrow>
+              <div className="mt-3 flex items-baseline gap-2.5 tabular-nums">
+                <span className="text-[40px] font-semibold leading-none tracking-[-0.04em] text-[#0B5D47]">
+                  {fmtNum(active.model_conversions)}
+                </span>
+                <span className="text-[15px] text-[#5C635F]">
+                  vs. <b className="font-semibold text-[#111816]">{fmtNum(randSubs)}</b> random
+                </span>
+              </div>
+              <p className="mt-2 text-[13px] text-[#3D4440]">
+                <b className="font-semibold text-[#111816]">+{fmtNum(extraSubs)}</b> historical subscriptions captured ({active.lift.toFixed(2)}× lift).
+              </p>
+
+              {/* Hit-rate comparison bars */}
+              <div className="mt-6 space-y-3.5">
                 <div>
-                  <div className="font-medium text-[#0F172A]">{st.name}</div>
-                  <div className="text-[11.5px] text-[#475569]">{st.region} · C-D {fmtPct(st.cd_ratio_2025)}</div>
+                  <div className="flex justify-between text-[12px] mb-1">
+                    <span className="font-medium text-[#111816]">Ranked selection hit rate</span>
+                    <span className="font-semibold tabular-nums text-[#0B5D47]">{fmtPct(active.model_precision, 1)}</span>
+                  </div>
+                  <div className="h-2 w-full rounded-full bg-[#EFECE6] overflow-hidden">
+                    <div
+                      className="h-full rounded-full bg-[#0B5D47] transition-all duration-300"
+                      style={{ width: `${Math.min(100, active.model_precision * 100)}%` }}
+                    />
+                  </div>
                 </div>
-                <div className="text-right tabular-nums">
-                  <div className="font-medium text-[#0F172A]">{fmtFromCrore(st.deposits_2025_cr)}</div>
-                  <div className="text-[11.5px] font-medium text-[#047857]">+{fmtPct(st.deposit_yoy_2025)} YoY</div>
+                <div>
+                  <div className="flex justify-between text-[12px] mb-1">
+                    <span className="text-[#5C635F]">Random selection hit rate</span>
+                    <span className="font-medium tabular-nums text-[#5C635F]">{fmtPct(active.random_precision, 1)}</span>
+                  </div>
+                  <div className="h-2 w-full rounded-full bg-[#EFECE6] overflow-hidden">
+                    <div
+                      className="h-full rounded-full bg-[#A8ACA7] transition-all duration-300"
+                      style={{ width: `${Math.min(100, active.random_precision * 100)}%` }}
+                    />
+                  </div>
                 </div>
               </div>
+            </div>
+
+            <div className="mt-6 pt-3.5 border-t border-[#EDEBE4] flex flex-wrap items-center justify-between gap-2 text-[11.5px] text-[#5C635F]">
+              <span>95% interval: {fmtNum(active.model_ci_95[0])}–{fmtNum(active.model_ci_95[1])} vs. {fmtNum(active.random_ci_95[0])}–{fmtNum(active.random_ci_95[1])}</span>
+              <button onClick={onOpenMethodology} className="font-medium text-[#0B5D47] hover:underline cursor-pointer">
+                Evaluation details
+              </button>
+            </div>
+          </div>
+
+          {/* Interactive paired bar chart */}
+          <div className="lg:col-span-7 p-6">
+            <EChart
+              option={chartOpt}
+              height={260}
+              onClick={(p) => {
+                if (p?.name) {
+                  const n = parseInt(String(p.name).replace('%', ''), 10)
+                  if (EXPLORE_PCTS.includes(n)) setCapPct(n)
+                }
+              }}
+            />
+            <p className="mt-1 text-[11.5px] text-[#7B827D]">
+              Select any bar or capacity button above to inspect subscriptions captured and positive rate at equal call volume.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* Action Bridge: Segments + India Market Context */}
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 items-stretch">
+        <Panel
+          title="Where responses concentrated"
+          description={`${fmtNum(ds.campaign_records)} historical records (${fmtPct(ds.overall_conversion_rate)} overall). Click a segment to inspect profiles.`}
+          action={
+            <button onClick={() => onNavigate('customers')} className="text-[12.5px] font-medium text-[#0B5D47] hover:underline cursor-pointer">
+              Explore Customers →
+            </button>
+          }
+          className="lg:col-span-7"
+          bodyClassName="px-6 pb-4 pt-3"
+        >
+          <div className="divide-y divide-[#EDEBE4]">
+            {orderedSegs.map((s: any) => (
+              <button
+                key={s.code}
+                type="button"
+                onClick={() => {
+                  if (onSelectSegment) onSelectSegment(s.segment)
+                  else onNavigate('customers')
+                }}
+                className="flex w-full items-center gap-4 py-2.5 text-left transition hover:bg-[#FAF9F6] px-2 -mx-2 rounded cursor-pointer"
+              >
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[13px] font-medium text-[#111816] truncate">{s.segment}</span>
+                    <span className={`text-[12.5px] font-semibold tabular-nums ${s.segment === 'Review Required' ? 'text-[#92400E]' : 'text-[#0B5D47]'}`}>
+                      {fmtPct(s.conversion_rate)}
+                    </span>
+                  </div>
+                  <div className="mt-1.5 flex items-center gap-3">
+                    <div className="h-1.5 flex-1 rounded-full bg-[#EFECE6] overflow-hidden">
+                      <div
+                        className="h-full rounded-full"
+                        style={{
+                          width: `${Math.min(100, (s.conversion_rate / 0.68) * 100)}%`,
+                          backgroundColor: s.segment === 'Review Required' ? '#C27803' : s.conversion_rate >= ds.overall_conversion_rate ? '#0B5D47' : '#A8ACA7',
+                        }}
+                      />
+                    </div>
+                    <span className="text-[11px] tabular-nums text-[#5C635F] w-[96px] text-right shrink-0">
+                      {fmtNum(s.records)} records
+                    </span>
+                  </div>
+                </div>
+              </button>
             ))}
           </div>
         </Panel>
-      </div>
 
-      <p className="text-[11.5px] text-[#64748B] border-t border-[#E5E7EB] pt-3">
-        Campaign findings use historical Portuguese bank records (inferred 2008–2010, UCI Bank Marketing) and are kept strictly separate from Indian banking data (RBI BSR / Economic Survey &amp; ICICI Bank standalone filings). Predicted likelihoods are not validated live forecasts for Indian customers.
-      </p>
+        <Panel
+          title="Indian banking context"
+          description="End-March 2025 · RBI BSR 1 & 2."
+          action={
+            <button onClick={() => onNavigate('markets')} className="text-[12.5px] font-medium text-[#0B5D47] hover:underline whitespace-nowrap cursor-pointer">
+              Market Insights →
+            </button>
+          }
+          className="lg:col-span-5 flex flex-col justify-between"
+          bodyClassName="px-6 pb-5 pt-3 flex-1 flex flex-col justify-between"
+        >
+          <div className="divide-y divide-[#EDEBE4]">
+            <div className="flex items-baseline justify-between py-3">
+              <div>
+                <div className="text-[12px] text-[#5C635F]">Aggregate SCB deposits</div>
+                <div className="mt-0.5 text-[11px] text-[#7B827D]">Excludes inter-bank deposits</div>
+              </div>
+              <div className="text-right tabular-nums">
+                <div className="text-[18px] font-semibold tracking-[-0.02em] text-[#111816]">{fmtFromCrore(ih.all_india_deposits_2025_cr, true)}</div>
+                <div className="text-[11.5px] font-medium text-[#0B5D47]">+{fmtPct(ih.all_india_deposit_yoy)} YoY</div>
+              </div>
+            </div>
+            <div className="flex items-baseline justify-between py-3">
+              <div>
+                <div className="text-[12px] text-[#5C635F]">Outstanding bank credit</div>
+                <div className="mt-0.5 text-[11px] text-[#7B827D]">Sanction basis across {ds.states_tracked} states &amp; UTs</div>
+              </div>
+              <div className="text-right tabular-nums">
+                <div className="text-[18px] font-semibold tracking-[-0.02em] text-[#111816]">{fmtFromCrore(ih.all_india_credit_2025_cr, true)}</div>
+                <div className="text-[11.5px] font-medium text-[#0B5D47]">+{fmtPct(ih.all_india_credit_yoy)} YoY</div>
+              </div>
+            </div>
+            <div className="flex items-baseline justify-between py-3">
+              <div>
+                <div className="text-[12px] text-[#5C635F]">Credit-to-deposit ratio</div>
+                <div className="mt-0.5 text-[11px] text-[#7B827D]">Not a direct measure of local credit demand</div>
+              </div>
+              <div className="text-right tabular-nums">
+                <div className="text-[18px] font-semibold tracking-[-0.02em] text-[#111816]">{fmtPct(ih.all_india_cd_ratio)}</div>
+                <div className="text-[11.5px] text-[#5C635F]">National average</div>
+              </div>
+            </div>
+          </div>
+
+          <div className="mt-4 rounded-md bg-[#F3F2ED] px-3.5 py-2.5 text-[11.5px] leading-snug text-[#5C635F]">
+            Campaign records (Portugal, inferred 2008–2010) and Indian banking statistics are kept strictly separate. Model scores are not validated forecasts for Indian customers.
+          </div>
+        </Panel>
+      </div>
     </div>
   )
 }
