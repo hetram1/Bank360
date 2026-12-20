@@ -1,0 +1,271 @@
+"""Management Decision Report Generator (PDF via ReportLab + Markdown).
+
+Generates publication-grade executive briefs directly from live optimizer results,
+capturing objective, selected strategy, alternatives, financials, policy impact,
+assumptions, risks, and limitations.
+"""
+
+from __future__ import annotations
+
+import io
+from datetime import datetime, timezone
+from typing import Any
+
+from reportlab.lib import colors
+from reportlab.lib.pagesizes import A4
+from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+from reportlab.lib.units import cm
+from reportlab.platypus import (
+    HRFlowable,
+    Paragraph,
+    SimpleDocTemplate,
+    Spacer,
+    Table,
+    TableStyle,
+)
+
+NAVY = colors.HexColor("#0F2342")
+AMBER = colors.HexColor("#B45309")
+SLATE = colors.HexColor("#475569")
+LIGHT_BG = colors.HexColor("#F4F6F9")
+BORDER = colors.HexColor("#CBD5E1")
+TEAL = colors.HexColor("#0F766E")
+
+
+def _fmt_inr(val: float | None) -> str:
+    if val is None:
+        return "N/A"
+    sign = "-" if val < 0 else ""
+    av = abs(val)
+    if av >= 1e7:
+        return f"{sign}INR {av / 1e7:.2f} Cr"
+    if av >= 1e5:
+        return f"{sign}INR {av / 1e5:.2f} L"
+    return f"{sign}INR {av:,.0f}"
+
+
+def generate_markdown_report(result: dict[str, Any]) -> str:
+    now = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+    st = result["strategies"]
+    opt = st["responsible_optimal"]
+    rank = st["propensity_ranking"]
+    rand = st["untargeted"]
+    cap = result["capacity"]
+    fin = result["inputs"]["financial"]
+    ops = result["inputs"]["operational"]
+    pol = result["inputs"]["policy"]
+    cor = result["cost_of_responsibility"]
+
+    lines = [
+        "# Bank360 — Campaign Strategy Decision Brief",
+        f"*Generated: {now} | Independent Public-Data Decision-Support Output*",
+        "",
+        "## 1. Management Objective",
+        f"- **Target Deposit Mobilization (Scenario):** {_fmt_inr(ops['deposit_target_inr'])}",
+        f"- **Target Status:** {'ACHIEVED' if opt['target_achieved'] else 'SHORTFALL of ' + _fmt_inr(opt['target_gap_inr'])}",
+        f"- **Probability Mode:** `{result['prob_mode_used']}` — {result['prob_mode_note']}",
+        f"- **Solver Status:** `{result['solver_status']}`",
+        "",
+        "## 2. Strategy Comparison (Same Population & Operational Envelope)",
+        "| Strategy | Contacts | Expected Conv. | Deposit Mob. (INR) | Campaign Spend | Est. Contribution | Cost / Conv. | Scenario ROI |",
+        "| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
+    ]
+    for key in ("untargeted", "propensity_ranking", "responsible_optimal"):
+        s = st[key]
+        roi_str = f"{s['scenario_roi_pct']:.1f}%" if s["scenario_roi_pct"] is not None else "N/A"
+        lines.append(
+            f"| {s['label']} | {s['contacts_selected']:,} | {s['expected_conversions']:.1f} | "
+            f"{_fmt_inr(s['expected_deposit_mobilization_inr'])} | {_fmt_inr(s['campaign_expenditure_inr'])} | "
+            f"{_fmt_inr(s['estimated_contribution_inr'])} | {_fmt_inr(s['cost_per_conversion_inr'])} | {roi_str} |"
+        )
+
+    lines += [
+        "",
+        "## 3. Resource Requirements & Responsible Banking Impact",
+        f"- **Raw RM Capacity:** {cap['raw_rm_capacity']:,} ({ops['num_rms']} RMs × {ops['working_days']} days × {ops['contacts_per_day']}/day) — Utilization: {cap['utilization_pct']:.1f}%",
+        f"- **Budget:** {_fmt_inr(ops['campaign_budget_inr'])} — Utilization: {cap['budget_utilization_pct']:.1f}%",
+        f"- **Eligible Leads (after policy gates):** {cap['eligible_pool']:,} / {cap['total_pool']:,} ({cor['leads_blocked_by_policy']:,} blocked)",
+        f"- **Suitability Review Queue:** {cap['review_used']:,} used" + (f" / {cap['review_capacity']:,} cap" if cap["review_capacity"] is not None else " (uncapped)"),
+        f"- **Cost of Responsibility:** {_fmt_inr(cor['contribution_delta_inr'])} expected contribution delta ({cor['conversions_delta']:+.1f} conversions vs. unrestricted optimum).",
+        "",
+        "## 4. Binding Constraints",
+    ]
+    for b in (result.get("binding_constraints") or ["No hard constraints are binding under the active configuration."]):
+        lines.append(f"- {b}")
+
+    lines += [
+        "",
+        "## 5. Key Financial & Operational Assumptions",
+        f"- Avg Assumed Deposit Ticket: {_fmt_inr(fin['avg_deposit_inr'])} (hypothetical — dataset lacks actual deposit amounts)",
+        f"- Retention Period: {fin['holding_period_years']} years",
+        f"- Annual Net Funding Spread: {opt['spread_breakdown']['annual_net_spread_pct']:.2f}% (FTP Credit {opt['spread_breakdown']['effective_ftp_credit_pct']:.2f}% − Deposit Cost {opt['spread_breakdown']['deposit_cost_pct']:.2f}% − Risk/Ops {opt['spread_breakdown']['risk_ops_drag_pct']:.2f}%)",
+        f"- Outreach Cost: {_fmt_inr(fin['outreach_cost_inr'])}/contact (Tiered mode: {'ON' if fin['differentiated_economics'] else 'OFF'}) | Onboarding: {_fmt_inr(fin['onboarding_cost_inr'])}/conv | Fixed: {_fmt_inr(fin['fixed_campaign_cost_inr'])}",
+        f"- Policy Enforcement: {'ON' if pol['enforce_responsible_policy'] else 'OFF'} | Max Contact Cap: {pol['max_campaign_contacts']}",
+        "",
+        "## 6. Segment Allocation (Selected Portfolio)",
+        "| Segment | Contacts | Share | Avg Prob. | Expected Deposit | Contribution (pre-fixed) |",
+        "| :--- | ---: | ---: | ---: | ---: | ---: |",
+    ]
+    for seg in result.get("segment_allocation", []):
+        lines.append(
+            f"| {seg['segment']} | {seg['contacts']:,} | {seg['share_pct']:.1f}% | {seg['avg_prob']*100:.1f}% | "
+            f"{_fmt_inr(seg['expected_deposit_inr'])} | {_fmt_inr(seg['contribution_before_fixed_inr'])} |"
+        )
+
+    lines += [
+        "",
+        "## 7. Risks, Data Boundaries & Limitations",
+        "- **No conflation of datasets:** Lead probabilities come from historical Portuguese telemarketing records (UCI Bank Marketing, May 2008–Nov 2010), NOT Indian or ICICI Bank customers.",
+        "- **Deposits ≠ Profit:** Mobilized deposits are balance-sheet liabilities; scenario contribution is an illustrative funding-spread estimate, NOT audited bank profit.",
+        "- **Hypothetical Policy Overlay:** Consent, DNC, and grievance flags are synthetically simulated for demonstration and are NOT real customer authorizations.",
+        "- **No Causal Proof:** Retrospective ranking and historical lift reflect associative patterns, not guaranteed causal incremental sales.",
+        "- **No Real Outreach:** Bank360 is a decision-support research tool and never initiates customer communications.",
+        "",
+        f"*Reverse Planning Assessment:* {result['reverse_plan'].get('note') or result['reverse_plan'].get('reason', '')}",
+    ]
+    return "\n".join(lines)
+
+
+def generate_pdf_report(result: dict[str, Any]) -> bytes:
+    """Build a clean, boardroom-ready PDF decision report from live optimization state."""
+    buf = io.BytesIO()
+    doc = SimpleDocTemplate(
+        buf, pagesize=A4,
+        leftMargin=1.8 * cm, rightMargin=1.8 * cm,
+        topMargin=1.8 * cm, bottomMargin=1.8 * cm,
+        title="Bank360 Campaign Strategy Decision Brief",
+    )
+    styles = getSampleStyleSheet()
+    title_s = ParagraphStyle("Title", parent=styles["Heading1"], fontSize=20, textColor=NAVY, spaceAfter=4, fontName="Helvetica-Bold")
+    sub_s = ParagraphStyle("Sub", parent=styles["Normal"], fontSize=9.5, textColor=SLATE, spaceAfter=10)
+    h2_s = ParagraphStyle("H2", parent=styles["Heading2"], fontSize=12, textColor=NAVY, spaceBefore=12, spaceAfter=5, fontName="Helvetica-Bold")
+    body_s = ParagraphStyle("Body", parent=styles["Normal"], fontSize=8.8, leading=12.5, textColor=colors.HexColor("#1E293B"))
+    small_s = ParagraphStyle("Small", parent=styles["Normal"], fontSize=7.8, leading=10.5, textColor=SLATE)
+
+    st = result["strategies"]
+    opt = st["responsible_optimal"]
+    cap = result["capacity"]
+    fin = result["inputs"]["financial"]
+    ops = result["inputs"]["operational"]
+    cor = result["cost_of_responsibility"]
+    sp = opt["spread_breakdown"]
+    now = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+
+    story = [
+        Paragraph("BANK360  |  Decision Brief", title_s),
+        Paragraph(f"Acquire Smarter. Serve Better. Grow Responsibly. &nbsp;&bull;&nbsp; Generated {now} &nbsp;&bull;&nbsp; Independent Research Output", sub_s),
+        HRFlowable(width="100%", thickness=1.5, color=AMBER, spaceAfter=10),
+        Paragraph("1. Executive Snapshot", h2_s),
+    ]
+
+    kpi_data = [
+        ["Optimal Contacts", "Expected Conv.", "Est. Deposit Mob.", "Est. Contribution", "Target Status"],
+        [
+            f"{opt['contacts_selected']:,} / {cap['raw_rm_capacity']:,}",
+            f"{opt['expected_conversions']:.1f}",
+            _fmt_inr(opt["expected_deposit_mobilization_inr"]),
+            _fmt_inr(opt["estimated_contribution_inr"]),
+            "ACHIEVED" if opt["target_achieved"] else "SHORTFALL",
+        ],
+    ]
+    kpi_tbl = Table(kpi_data, colWidths=[3.4 * cm, 3.0 * cm, 3.8 * cm, 3.8 * cm, 3.4 * cm])
+    kpi_tbl.setStyle(TableStyle([
+        ("BACKGROUND", (0, 0), (-1, 0), NAVY),
+        ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+        ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+        ("FONTSIZE", (0, 0), (-1, 0), 8),
+        ("BACKGROUND", (0, 1), (-1, 1), LIGHT_BG),
+        ("FONTNAME", (0, 1), (-1, 1), "Helvetica-Bold"),
+        ("FONTSIZE", (0, 1), (-1, 1), 10),
+        ("TEXTCOLOR", (4, 1), (4, 1), TEAL if opt["target_achieved"] else colors.HexColor("#991B1B")),
+        ("ALIGN", (0, 0), (-1, -1), "CENTER"),
+        ("GRID", (0, 0), (-1, -1), 0.5, BORDER),
+        ("TOPPADDING", (0, 0), (-1, -1), 7),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 7),
+    ]))
+    story.append(kpi_tbl)
+    story.append(Spacer(1, 8))
+
+    story.append(Paragraph("2. Strategy Comparison (Equal Population & Constraints)", h2_s))
+    comp_rows = [["Strategy", "Contacts", "Exp. Conv.", "Deposit Mob.", "Spend", "Est. Contrib.", "CAC", "ROI"]]
+    for key in ("untargeted", "propensity_ranking", "responsible_optimal"):
+        s = st[key]
+        comp_rows.append([
+            s["label"],
+            f"{s['contacts_selected']:,}",
+            f"{s['expected_conversions']:.1f}",
+            _fmt_inr(s["expected_deposit_mobilization_inr"]),
+            _fmt_inr(s["campaign_expenditure_inr"]),
+            _fmt_inr(s["estimated_contribution_inr"]),
+            _fmt_inr(s["cost_per_conversion_inr"]),
+            f"{s['scenario_roi_pct']:.1f}%" if s["scenario_roi_pct"] is not None else "N/A",
+        ])
+    comp_tbl = Table(comp_rows, colWidths=[4.7 * cm, 1.6 * cm, 1.6 * cm, 2.2 * cm, 1.9 * cm, 2.2 * cm, 1.8 * cm, 1.4 * cm])
+    comp_tbl.setStyle(TableStyle([
+        ("BACKGROUND", (0, 0), (-1, 0), NAVY),
+        ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+        ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+        ("FONTSIZE", (0, 0), (-1, -1), 7.5),
+        ("BACKGROUND", (0, 3), (-1, 3), colors.HexColor("#ECFDF5")),
+        ("FONTNAME", (0, 3), (-1, 3), "Helvetica-Bold"),
+        ("GRID", (0, 0), (-1, -1), 0.4, BORDER),
+        ("ALIGN", (1, 0), (-1, -1), "RIGHT"),
+        ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+        ("TOPPADDING", (0, 0), (-1, -1), 5),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
+    ]))
+    story.append(comp_tbl)
+
+    story.append(Paragraph("3. Key Assumptions & Funding Spread Breakdown", h2_s))
+    story.append(Paragraph(
+        f"<b>Probability basis:</b> {result['prob_mode_used']} &mdash; {result['prob_mode_note']}<br/>"
+        f"<b>Operational envelope:</b> {ops['num_rms']} RMs &times; {ops['working_days']} days &times; {ops['contacts_per_day']} contacts/day "
+        f"= {cap['raw_rm_capacity']:,} capacity | Budget: {_fmt_inr(ops['campaign_budget_inr'])} | Solver: {result['solver_status']}<br/>"
+        f"<b>FTP funding spread:</b> Effective FTP credit {sp['effective_ftp_credit_pct']:.2f}% &minus; Deposit cost {sp['deposit_cost_pct']:.2f}% "
+        f"&minus; Risk/Ops buffer {sp['risk_ops_drag_pct']:.2f}% = <b>{sp['annual_net_spread_pct']:.2f}% p.a.</b> over {fin['holding_period_years']} yrs.<br/>"
+        f"<b>Cost of Responsibility:</b> {cor['leads_blocked_by_policy']:,} records blocked; "
+        f"contribution delta vs. unrestricted optimum = {_fmt_inr(cor['contribution_delta_inr'])} ({cor['conversions_delta']:+.1f} conv.).",
+        body_s,
+    ))
+
+    if result.get("binding_constraints"):
+        story.append(Paragraph("4. Binding Constraints", h2_s))
+        for b in result["binding_constraints"]:
+            story.append(Paragraph(f"&bull; {b}", body_s))
+
+    if result.get("segment_allocation"):
+        story.append(Paragraph("5. Selected Portfolio by Segment", h2_s))
+        seg_rows = [["Segment", "Contacts", "Share", "Avg Prob.", "Exp. Deposit", "Contrib. (pre-fixed)"]]
+        for seg in result["segment_allocation"]:
+            seg_rows.append([
+                seg["segment"], f"{seg['contacts']:,}", f"{seg['share_pct']:.1f}%",
+                f"{seg['avg_prob']*100:.1f}%", _fmt_inr(seg["expected_deposit_inr"]),
+                _fmt_inr(seg["contribution_before_fixed_inr"]),
+            ])
+        seg_tbl = Table(seg_rows, colWidths=[5.6 * cm, 1.9 * cm, 1.5 * cm, 1.8 * cm, 3.1 * cm, 3.5 * cm])
+        seg_tbl.setStyle(TableStyle([
+            ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#1E3A5F")),
+            ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+            ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+            ("FONTSIZE", (0, 0), (-1, -1), 7.8),
+            ("GRID", (0, 0), (-1, -1), 0.4, BORDER),
+            ("ALIGN", (1, 0), (-1, -1), "RIGHT"),
+            ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, LIGHT_BG]),
+            ("TOPPADDING", (0, 0), (-1, -1), 4),
+            ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+        ]))
+        story.append(seg_tbl)
+
+    story.append(Paragraph("6. Risks, Boundaries & Governance Disclaimer", h2_s))
+    story.append(Paragraph(
+        "&bull; <b>Independent research tool:</b> Bank360 is not affiliated with any bank and never initiates customer contact.<br/>"
+        "&bull; <b>Dataset boundary:</b> Propensity models are trained on historical Portuguese telemarketing records (UCI Bank Marketing, 2008–2010). "
+        "Actual deposit sizes are unobserved; INR ticket amounts are illustrative planning inputs.<br/>"
+        "&bull; <b>Financial distinction:</b> Mobilized deposits are banking liabilities, not profit. Estimated contribution is not audited bank profit.<br/>"
+        "&bull; <b>Hypothetical policy overlay:</b> Consent, DNC, and grievance flags are synthetically generated for governance demonstration and never represent real customer authorization.<br/>"
+        "&bull; <b>Non-causal predictions:</b> Historical ranking performance does not establish causal commercial improvement.",
+        small_s,
+    ))
+
+    doc.build(story)
+    return buf.getvalue()
