@@ -44,9 +44,8 @@ class Bank360Store:
         return {
             "product": {
                 "name": "Bank360",
-                "subtitle": "Banking Strategy & Decision Intelligence Platform",
-                "tagline": "Acquire Smarter. Serve Better. Grow Responsibly.",
-                "disclaimer": "Independent public-data research and decision-support platform. Not affiliated with or endorsed by any bank.",
+                "subtitle": "Banking Decision Intelligence",
+                "disclaimer": "Independent public-data decision-support application. Not affiliated with any bank.",
             },
             "data_summary": {
                 "campaign_records": ci["total_records"],
@@ -58,6 +57,7 @@ class Bank360Store:
             },
             "sales_headline": {
                 "selected_model": sm["selected_model"],
+                "selected_feature_set": sm["selected_feature_set"],
                 "calibration": sm["calibration_selected"],
                 "holdout_roc_auc": sm["holdout_evaluation_calibrated"]["roc_auc"],
                 "holdout_pr_auc": sm["holdout_evaluation_calibrated"]["pr_auc"],
@@ -70,6 +70,7 @@ class Bank360Store:
                 {
                     "segment": s["segment"],
                     "code": s["code"],
+                    "summary": s.get("summary", ""),
                     "records": s["records"],
                     "conversion_rate": s["conversion_rate"],
                     "lift_vs_avg": s["lift_vs_avg"],
@@ -106,14 +107,6 @@ class Bank360Store:
                     "avg_casa_pct": icici_latest["avg_casa_pct"],
                 },
             },
-            "data_separation_legend": [
-                {"kind": "Observed historical data", "example": "UCI Bank Marketing 45,211 records (Portugal, 2008–2010)"},
-                {"kind": "Official reported statistics", "example": "RBI BSR 1 & 2 via Economic Survey Table 3.3 & ICICI FY26 MD&A"},
-                {"kind": "Derived analytical results", "example": "MECE segments, YoY/CAGR, C-D ratios, SHAP attributions"},
-                {"kind": "Model predictions", "example": "Chronological holdout calibrated subscription probabilities"},
-                {"kind": "Financial assumptions", "example": "INR deposit tickets, retention tenure, SLR/CRR drag, outreach costs"},
-                {"kind": "Hypothetical policy overlay", "example": "Simulated consent, DNC, and open grievance gates (NOT real authorization)"},
-            ],
         }
 
 

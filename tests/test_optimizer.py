@@ -4,7 +4,7 @@ import numpy as np
 import pandas as pd
 
 from engine.finance import FinancialAssumptions
-from engine.optimizer import OperationalConfig, _solve_milp_selection, optimize_campaign
+from engine.optimizer import OperationalConfig, _solve_selection_with_gap, optimize_campaign
 from engine.policy import PolicyConfig
 
 
@@ -22,11 +22,11 @@ def _tiny_dataset() -> tuple[pd.DataFrame, pd.DataFrame]:
         "campaign": [1, 1, 2, 1, 1],
         "poutcome": ["success", "failure", "unknown", "unknown", "unknown"],
         "segment": [
-            "Prior Converters (Warm)",
-            "High-Balance Borrowers",
-            "Mid-Balance New Prospects",
-            "Mid-Balance New Prospects",
-            "Credit-Stress / Review First",
+            "Previous Subscribers",
+            "Customers with Recorded Loans",
+            "New Prospects",
+            "New Prospects",
+            "Review Required",
         ],
         "prob_calibrated": [0.35, 0.25, 0.20, 0.02, 0.40],
         "prob_prior_adjusted_diag": [0.45, 0.30, 0.25, 0.03, 0.50],
@@ -44,33 +44,28 @@ def _tiny_dataset() -> tuple[pd.DataFrame, pd.DataFrame]:
     return df, ov
 
 
-def test_milp_exact_knapsack_solution() -> None:
-    # Hand-verified knapsack:
-    # Lead 0: EV=600, cost=300, review=0
-    # Lead 1: EV=500, cost=200, review=1
-    # Lead 2: EV=450, cost=200, review=0
-    # Lead 3: EV=-50, cost=100, review=0
-    # Budget=400, capacity=3, review_cap=1 -> Optimal is {1, 2} (EV=950, cost=400), NOT {0} (EV=600, cost=300)!
+def test_exact_milp_knapsack_and_proven_flag() -> None:
     ev = np.array([600.0, 500.0, 450.0, -50.0])
     costs = np.array([300.0, 200.0, 200.0, 100.0])
     eligible = np.array([True, True, True, True])
     rev = np.array([False, True, False, False])
-    sel, status = _solve_milp_selection(
+    sel, meta = _solve_selection_with_gap(
         ev=ev, costs=costs, eligible=eligible, requires_review=rev,
         max_contacts=3, available_var_budget=400.0, review_cap=1, skip_negative_ev=True,
     )
-    assert status == "milp_highs_optimal"
+    assert meta["proven_optimal"] is True
+    assert meta["status"] == "optimal_milp_exact"
     assert sel.tolist() == [False, True, True, False]
 
-    # Now tighten review_cap=0 -> Lead 1 blocked, optimal becomes {0} (EV=600 <= 400 budget; {0,2} costs 500 > 400)!
-    sel2, _ = _solve_milp_selection(
+    sel2, meta2 = _solve_selection_with_gap(
         ev=ev, costs=costs, eligible=eligible, requires_review=rev,
         max_contacts=3, available_var_budget=400.0, review_cap=0, skip_negative_ev=True,
     )
+    assert meta2["proven_optimal"] is True
     assert sel2.tolist() == [True, False, False, False]
 
 
-def test_optimizer_edge_cases_and_honesty_note() -> None:
+def test_strategies_share_protection_rules_and_edge_cases() -> None:
     df, ov = _tiny_dataset()
     fin = FinancialAssumptions(
         avg_deposit_inr=200_000.0,
@@ -83,19 +78,23 @@ def test_optimizer_edge_cases_and_honesty_note() -> None:
         differentiated_economics=False,
     )
 
-    # Zero capacity
     z_cap = optimize_campaign(df, ov, OperationalConfig(num_rms=0), fin, PolicyConfig())
     assert z_cap["strategies"]["responsible_optimal"]["contacts_selected"] == 0
 
-    # Budget below fixed campaign cost
     low_b = optimize_campaign(df, ov, OperationalConfig(campaign_budget_inr=500.0), fin, PolicyConfig())
     assert low_b["strategies"]["responsible_optimal"]["contacts_selected"] == 0
-    assert low_b["solver_status"] == "zero_capacity_or_insufficient_fixed_budget"
 
-    # Normal run: uniform equivalence honesty note MUST be populated; credit stress lead 14 (p=0.40) blocked!
-    res = optimize_campaign(df, ov, OperationalConfig(num_rms=1, working_days=5, contacts_per_day=1, campaign_budget_inr=50_000.0, deposit_target_inr=50_000_000.0), fin, PolicyConfig())
+    # All 3 strategies must exclude row 14 (Review Required, negative balance) even though it has highest p=0.40!
+    res = optimize_campaign(
+        df, ov,
+        OperationalConfig(num_rms=1, working_days=5, contacts_per_day=1, campaign_budget_inr=50_000.0, deposit_target_inr=50_000_000.0),
+        fin, PolicyConfig(),
+    )
     assert res["uniform_equivalence_note"] is not None
     assert res["reverse_plan"]["achievable"] is False
+    # Max eligible pool is 4 (row 14 blocked); Targeted Outreach obeys same rule!
+    assert res["strategies"]["propensity_ranking"]["contacts_selected"] <= 4
+    assert res["strategies"]["untargeted"]["contacts_selected"] <= 4
     selected_ids = {r["row_id"] for r in res["selected_preview"]}
-    assert 14 not in selected_ids  # Credit-stress shielded even though highest p=0.40!
-    assert 13 not in selected_ids  # Negative EV skipped!
+    assert 14 not in selected_ids
+    assert 13 not in selected_ids

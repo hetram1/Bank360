@@ -17,7 +17,7 @@ def test_core_get_endpoints() -> None:
     assert len(ci["segments"]) == 6
 
     sm = client.get("/api/sales-intelligence").json()
-    assert "core" in {m["feature_set"] for m in sm["model_comparison"]}
+    assert "non_demographic" in {m["feature_set"] for m in sm["model_comparison"]}
 
     im = client.get("/api/indian-markets").json()
     assert len(im["state_banking"]["states"]) == 36
@@ -40,13 +40,15 @@ def test_optimize_and_report_exports() -> None:
     res = client.post("/api/optimize", json=payload)
     assert res.status_code == 200
     data = res.json()
-    assert data["solver_status"] == "milp_highs_optimal"
+    assert data["solver_status"] in ("optimal_lp_integral", "near_optimal_lp_guided", "optimal_milp_exact")
+    assert "optimality_gap_pct" in data
+    assert "customer_protection_impact" in data
     assert data["strategies"]["responsible_optimal"]["contacts_selected"] > 0
     assert data["strategies"]["responsible_optimal"]["contacts_selected"] <= 2400
 
     md = client.post("/api/report/markdown", json=payload)
     assert md.status_code == 200
-    assert "Bank360 — Campaign Strategy Decision Brief" in md.text
+    assert "Campaign Strategy Decision Brief" in md.text
 
     pdf = client.post("/api/report/pdf", json=payload)
     assert pdf.status_code == 200

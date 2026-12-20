@@ -31,11 +31,11 @@ def test_no_dataset_mixing_in_duckdb() -> None:
 
 def test_sales_model_leakage_excluded() -> None:
     report = json.loads((PROC / "sales_model_report.json").read_text(encoding="utf-8"))
-    for forbidden in ("duration", "campaign", "month_block_id", "inferred_year", "inferred_period", "y", "target"):
+    for forbidden in ("duration", "campaign", "month_block_id", "inferred_year", "inferred_period", "age", "marital", "education", "job", "y", "target"):
         assert forbidden not in report["core_features"]
+    assert report["selected_feature_set"] == "non_demographic"
     assert report["holdout_evaluation_calibrated"]["n"] == 11034
-    assert report["holdout_evaluation_calibrated"]["roc_auc"] > 0.65
-    # Verify duration leakage audit really shows inflated score compared to core pre-call
+    assert report["holdout_evaluation_calibrated"]["roc_auc"] > 0.70
     assert report["duration_leakage_audit"]["roc_auc"] > report["holdout_evaluation_calibrated"]["roc_auc"] + 0.05
 
 

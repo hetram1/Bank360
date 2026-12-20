@@ -51,7 +51,7 @@ def test_single_lead_contribution_and_breakeven_hand_calculated() -> None:
     )
     probs = np.array([0.20, 0.04])
     bals = np.array([1000.0, 1000.0])
-    segs = np.array(["Prior Converters (Warm)", "Mid-Balance New Prospects"], dtype=object)
+    segs = np.array(["Previous Subscribers", "New Prospects"], dtype=object)
 
     econ = lead_unit_economics(probs, bals, segs, a)
     assert econ["gross_margin_if_conv"][0] == pytest.approx(6_000.0)
@@ -70,13 +70,16 @@ def test_single_lead_contribution_and_breakeven_hand_calculated() -> None:
     assert port["campaign_expenditure_inr"] == pytest.approx(1_275.0)
     assert port["estimated_contribution_inr"] == pytest.approx(-175.0)
     assert port["cost_per_conversion_inr"] == pytest.approx(6_375.0)
+    assert port["scenario_roi_pct"] == pytest.approx(-13.7, abs=0.1)
+    assert port["scenario_roi_all_in_pct"] == pytest.approx(-12.7, abs=0.1)
+    assert port["annualized_roi_pct"] is not None
     assert port["target_achieved"] is False
     assert port["target_gap_inr"] == pytest.approx(10_000.0)
 
 
 def test_zero_selected_and_invalid_assumptions() -> None:
     a = FinancialAssumptions(fixed_campaign_cost_inr=10_000.0)
-    econ = lead_unit_economics(np.array([0.1]), np.array([500.0]), np.array(["Mid-Balance New Prospects"], dtype=object), a)
+    econ = lead_unit_economics(np.array([0.1]), np.array([500.0]), np.array(["New Prospects"], dtype=object), a)
     empty = summarize_portfolio(np.array([False]), econ, a)
     assert empty["contacts_selected"] == 0
     assert empty["campaign_expenditure_inr"] == 0.0

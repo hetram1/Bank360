@@ -15,7 +15,7 @@ def test_missing_consent_never_treated_as_approval() -> None:
         "campaign": [1, 1, 1, 1, 8],
         "education": ["tertiary", "secondary", "tertiary", "secondary", "secondary"],
         "poutcome": ["success", "unknown", "unknown", "unknown", "unknown"],
-        "segment": ["Prior Converters (Warm)", "Credit-Stress / Review First", "High-Balance Debt-Free Savers", "Mid-Balance New Prospects", "Credit-Stress / Review First"],
+        "segment": ["Previous Subscribers", "Review Required", "Higher-Balance Savers", "New Prospects", "Review Required"],
     })
     ov = pd.DataFrame({
         "row_id": [1, 2, 3, 4, 5],
@@ -45,7 +45,7 @@ def test_overlay_is_deterministic() -> None:
         "education": ["tertiary"] * 100,
         "poutcome": ["unknown"] * 100,
         "campaign": [1] * 100,
-        "segment": ["Mid-Balance New Prospects"] * 100,
+        "segment": ["New Prospects"] * 100,
     })
     ov1 = build_hypothetical_policy_overlay(df, seed=2026)
     ov2 = build_hypothetical_policy_overlay(df, seed=2026)

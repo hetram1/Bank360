@@ -79,9 +79,9 @@ def build_hypothetical_policy_overlay(df: pd.DataFrame, seed: int = 2026) -> pd.
     open_grievance = rng.random(n) < 0.025
     cooling_off = rng.random(n) < 0.04
 
-    # Human suitability review flag driven by OBSERVED banking caution indicators
+    # Human suitability review flag driven by OBSERVED caution indicators (no age-based targeting in model; senior safeguard kept in review)
     requires_review = (
-        (df["segment"].values == "High-Balance Borrowers")
+        (df["segment"].values == "Customers with Recorded Loans")
         | (df["age"].values >= 75)
         | (df["education"].values == "unknown")
         | ((df["poutcome"].values == "failure") & (df["campaign"].values >= 4))
@@ -164,15 +164,15 @@ def evaluate_eligibility(
 
 
 REASON_LABELS = {
-    "ELIGIBLE": "Eligible for outreach",
-    "CONSENT_WITHDRAWN_DNC": "Consent withdrawn / DNC (hypothetical overlay)",
-    "CONSENT_MISSING_BLOCKED": "Consent missing — never treated as approval (hypothetical)",
-    "OPEN_GRIEVANCE_HOLD": "Open customer grievance hold (hypothetical)",
-    "COOLING_OFF_PERIOD": "Post-contact cooling-off period (hypothetical)",
-    "CREDIT_STRESS_SHIELD": "Observed negative balance or default (fair treatment)",
-    "UNVERIFIED_CHANNEL": "Unknown/unverified contact channel (observed)",
-    "HIGH_CONTACT_FATIGUE": "Historical wave contacts exceed fatigue cap (observed)",
-    "REVIEW_CAPACITY_LIMIT": "Needs suitability review; review queue full",
-    "NEGATIVE_EXPECTED_CONTRIBUTION": "Expected contribution <= ₹0 under scenario economics",
-    "BUDGET_OR_CAPACITY_LIMIT": "Lower marginal contribution than selected portfolio",
+    "ELIGIBLE": "Eligible under scenario rules",
+    "CONSENT_WITHDRAWN_DNC": "Consent withdrawn / Do Not Call (simulated)",
+    "CONSENT_MISSING_BLOCKED": "Consent missing — held (simulated)",
+    "OPEN_GRIEVANCE_HOLD": "Open grievance hold (simulated)",
+    "COOLING_OFF_PERIOD": "Cooling-off pause (simulated)",
+    "CREDIT_STRESS_SHIELD": "Default or negative balance — review first",
+    "UNVERIFIED_CHANNEL": "Unknown contact channel",
+    "HIGH_CONTACT_FATIGUE": "Prior attempts exceed contact limit",
+    "REVIEW_CAPACITY_LIMIT": "Needs manual review (queue full)",
+    "NEGATIVE_EXPECTED_CONTRIBUTION": "Expected contribution below ₹0",
+    "BUDGET_OR_CAPACITY_LIMIT": "Outside selected team or budget limit",
 }

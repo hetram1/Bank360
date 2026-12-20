@@ -31,15 +31,15 @@ class FinancialAssumptions:
     risk_ops_drag_pct: float = 0.50             # Credit/liquidity/pre-closure risk buffer (50 bps)
     # Direct manual spread override when use_ftp_model=False
     direct_net_spread_pct: float = 1.50
-    # Acquisition & servicing costs (₹)
-    outreach_cost_inr: float = 250.0            # Per attempted contact (RM call + systems)
-    onboarding_cost_inr: float = 450.0          # Per converted deposit (KYC, setup, servicing)
-    fixed_campaign_cost_inr: float = 50_000.0   # Platform setup, scripting, compliance review
+    # Acquisition & servicing costs (₹) — illustrative marginal campaign inputs
+    outreach_cost_inr: float = 350.0            # Per attempted contact (RM time + dialer/comms; excl. fixed salaries)
+    onboarding_cost_inr: float = 650.0          # Per converted deposit (KYC, setup, servicing)
+    fixed_campaign_cost_inr: float = 100_000.0  # Platform setup, scripting, compliance review
     # Optional hypothetical differentiated economics (EXPLICITLY labelled scenario assumption!)
     differentiated_economics: bool = False
-    rm_outreach_cost_inr: float = 350.0         # High-touch RM contact (warm / high-balance)
-    assisted_outreach_cost_inr: float = 180.0   # Standard assisted phone contact
-    digital_outreach_cost_inr: float = 45.0     # Low-cost digital nudge (low-balance)
+    rm_outreach_cost_inr: float = 450.0         # High-touch RM contact
+    assisted_outreach_cost_inr: float = 220.0   # Standard assisted phone contact
+    digital_outreach_cost_inr: float = 60.0     # Low-cost digital outreach
     # Probability uncertainty haircut / stress multiplier (1.0 = base calibrated score)
     conversion_multiplier: float = 1.0
 
@@ -130,8 +130,8 @@ def lead_unit_economics(
         )
         deposit_i = a.avg_deposit_inr * mult
         # Segment-matched service intensity cost
-        is_high_touch = np.isin(segments, ["Prior Converters (Warm)", "High-Balance Debt-Free Savers", "High-Balance Borrowers"])
-        is_digital = (segments == "Mid-Balance New Prospects") & (balances_eur < 500)
+        is_high_touch = np.isin(segments, ["Previous Subscribers", "Higher-Balance Savers", "Customers with Recorded Loans"])
+        is_digital = (segments == "New Prospects") & (balances_eur < 500)
         cost_i = np.where(
             is_high_touch,
             a.rm_outreach_cost_inr,
@@ -192,7 +192,15 @@ def summarize_portfolio(
 
     total_cost = campaign_spend + exp_servicing
     cac = (campaign_spend / exp_conv) if exp_conv > 1e-9 else None
+    all_in_cac = (total_cost / exp_conv) if exp_conv > 1e-9 else None
     roi = (net_contribution / campaign_spend) if campaign_spend > 1e-9 else None
+    roi_all_in = (net_contribution / total_cost) if total_cost > 1e-9 else None
+    # Annualized ROI computed only when (1 + roi) > 0 and holding_period > 0
+    ann_roi = (
+        float((1.0 + roi) ** (1.0 / a.holding_period_years) - 1.0)
+        if (roi is not None and (1.0 + roi) > 0 and a.holding_period_years > 0)
+        else None
+    )
     avg_breakeven_p = (
         float(np.mean(econ["breakeven_prob"][idx]))
         if n_selected > 0 and np.all(np.isfinite(econ["breakeven_prob"][idx]))
@@ -222,7 +230,11 @@ def summarize_portfolio(
         "estimated_contribution_inr": round(net_contribution, 2),
         "contribution_before_fixed_inr": round(net_contribution + fixed_cost, 2),
         "cost_per_conversion_inr": round(cac, 2) if cac is not None else None,
-        "scenario_roi_pct": round(roi * 100.0, 2) if roi is not None else None,
+        "all_in_cost_per_conversion_inr": round(all_in_cac, 2) if all_in_cac is not None else None,
+        "holding_period_years": a.holding_period_years,
+        "scenario_roi_pct": round(roi * 100.0, 1) if roi is not None else None,
+        "scenario_roi_all_in_pct": round(roi_all_in * 100.0, 1) if roi_all_in is not None else None,
+        "annualized_roi_pct": round(ann_roi * 100.0, 1) if ann_roi is not None else None,
         "breakeven_conversions": round(breakeven_conversions, 1) if breakeven_conversions is not None else None,
         "breakeven_probability_avg": round(avg_breakeven_p, 4) if avg_breakeven_p is not None else None,
         "target_deposit_inr": round(target_deposit_inr, 2),
@@ -252,34 +264,34 @@ def summarize_portfolio(
 PRESET_SCENARIOS: dict[str, dict[str, Any]] = {
     "conservative": {
         "label": "Conservative",
-        "description": "Tighter funding spread (+50 bps deposit cost), smaller deposit tickets, shorter retention, higher outreach cost, and 0.85x conversion haircut.",
+        "description": "Higher funding cost (6.91%), shorter retention (1.0 yr), smaller ₹1.5L ticket, higher outreach cost (₹450), and 0.80× conversion sensitivity.",
         "overrides": {
             "avg_deposit_inr": 150_000.0,
             "holding_period_years": 1.0,
             "deposit_cost_pct": 6.91,
             "loan_yield_pct": 9.00,
             "risk_ops_drag_pct": 0.60,
-            "outreach_cost_inr": 300.0,
-            "onboarding_cost_inr": 500.0,
-            "conversion_multiplier": 0.85,
+            "outreach_cost_inr": 450.0,
+            "onboarding_cost_inr": 750.0,
+            "conversion_multiplier": 0.80,
         },
     },
     "base": {
-        "label": "Base (Contextual FY26)",
-        "description": "Anchored to ICICI FY26 standalone yield/cost disclosures (9.19% advances, 7.07% SLR, 6.41% term deposits) with illustrative 18% SLR, 4% CRR, and ₹2.0L ticket.",
+        "label": "Base Case",
+        "description": "Scenario defaults informed by public FY2026 Indian banking rates (9.19% advances, 7.07% SLR, 6.41% term deposits), ₹2.0L ticket, 1.5 yr retention.",
         "overrides": {},
     },
     "optimistic": {
         "label": "Optimistic",
-        "description": "Stronger deposit retention (2.0 yrs), larger tickets (₹2.75L), moderated deposit cost (6.00%), and improved conversion efficiency (1.15x).",
+        "description": "Longer retention (2.0 yrs), ₹2.75L ticket, lower funding cost (6.00%), and stronger conversion response (1.15×).",
         "overrides": {
             "avg_deposit_inr": 275_000.0,
             "holding_period_years": 2.0,
             "deposit_cost_pct": 6.00,
             "loan_yield_pct": 9.35,
             "risk_ops_drag_pct": 0.40,
-            "outreach_cost_inr": 210.0,
-            "onboarding_cost_inr": 400.0,
+            "outreach_cost_inr": 280.0,
+            "onboarding_cost_inr": 550.0,
             "conversion_multiplier": 1.15,
         },
     },

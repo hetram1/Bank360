@@ -38,9 +38,9 @@ def _fmt_inr(val: float | None) -> str:
     sign = "-" if val < 0 else ""
     av = abs(val)
     if av >= 1e7:
-        return f"{sign}INR {av / 1e7:.2f} Cr"
+        return f"{sign}INR {av / 1e7:.2f} crore"
     if av >= 1e5:
-        return f"{sign}INR {av / 1e5:.2f} L"
+        return f"{sign}INR {av / 1e5:.2f} lakh"
     return f"{sign}INR {av:,.0f}"
 
 
@@ -54,7 +54,7 @@ def generate_markdown_report(result: dict[str, Any]) -> str:
     fin = result["inputs"]["financial"]
     ops = result["inputs"]["operational"]
     pol = result["inputs"]["policy"]
-    cor = result["cost_of_responsibility"]
+    cor = result["customer_protection_impact"]
 
     lines = [
         "# Bank360 — Campaign Strategy Decision Brief",
@@ -64,7 +64,7 @@ def generate_markdown_report(result: dict[str, Any]) -> str:
         f"- **Target Deposit Mobilization (Scenario):** {_fmt_inr(ops['deposit_target_inr'])}",
         f"- **Target Status:** {'ACHIEVED' if opt['target_achieved'] else 'SHORTFALL of ' + _fmt_inr(opt['target_gap_inr'])}",
         f"- **Probability Mode:** `{result['prob_mode_used']}` — {result['prob_mode_note']}",
-        f"- **Solver Status:** `{result['solver_status']}`",
+        f"- **Solver Status:** `{result['solver_label']}`",
         "",
         "## 2. Strategy Comparison (Same Population & Operational Envelope)",
         "| Strategy | Contacts | Expected Conv. | Deposit Mob. (INR) | Campaign Spend | Est. Contribution | Cost / Conv. | Scenario ROI |",
@@ -84,9 +84,9 @@ def generate_markdown_report(result: dict[str, Any]) -> str:
         "## 3. Resource Requirements & Responsible Banking Impact",
         f"- **Raw RM Capacity:** {cap['raw_rm_capacity']:,} ({ops['num_rms']} RMs × {ops['working_days']} days × {ops['contacts_per_day']}/day) — Utilization: {cap['utilization_pct']:.1f}%",
         f"- **Budget:** {_fmt_inr(ops['campaign_budget_inr'])} — Utilization: {cap['budget_utilization_pct']:.1f}%",
-        f"- **Eligible Leads (after policy gates):** {cap['eligible_pool']:,} / {cap['total_pool']:,} ({cor['leads_blocked_by_policy']:,} blocked)",
-        f"- **Suitability Review Queue:** {cap['review_used']:,} used" + (f" / {cap['review_capacity']:,} cap" if cap["review_capacity"] is not None else " (uncapped)"),
-        f"- **Cost of Responsibility:** {_fmt_inr(cor['contribution_delta_inr'])} expected contribution delta ({cor['conversions_delta']:+.1f} conversions vs. unrestricted optimum).",
+        f"- **Eligible Leads (after policy gates):** {cap['eligible_pool']:,} / {cap['total_pool']:,} ({cor['leads_protected_or_paused']:,} protected/paused)",
+        f"- **Review Queue:** {cap['review_used']:,} used" + (f" / {cap['review_capacity']:,} cap" if cap["review_capacity"] is not None else " (uncapped)"),
+        f"- **Customer Protection Impact:** {cor['note']}",
         "",
         "## 4. Binding Constraints",
     ]
@@ -147,7 +147,7 @@ def generate_pdf_report(result: dict[str, Any]) -> bytes:
     cap = result["capacity"]
     fin = result["inputs"]["financial"]
     ops = result["inputs"]["operational"]
-    cor = result["cost_of_responsibility"]
+    cor = result["customer_protection_impact"]
     sp = opt["spread_breakdown"]
     now = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
 
@@ -223,8 +223,7 @@ def generate_pdf_report(result: dict[str, Any]) -> bytes:
         f"= {cap['raw_rm_capacity']:,} capacity | Budget: {_fmt_inr(ops['campaign_budget_inr'])} | Solver: {result['solver_status']}<br/>"
         f"<b>FTP funding spread:</b> Effective FTP credit {sp['effective_ftp_credit_pct']:.2f}% &minus; Deposit cost {sp['deposit_cost_pct']:.2f}% "
         f"&minus; Risk/Ops buffer {sp['risk_ops_drag_pct']:.2f}% = <b>{sp['annual_net_spread_pct']:.2f}% p.a.</b> over {fin['holding_period_years']} yrs.<br/>"
-        f"<b>Cost of Responsibility:</b> {cor['leads_blocked_by_policy']:,} records blocked; "
-        f"contribution delta vs. unrestricted optimum = {_fmt_inr(cor['contribution_delta_inr'])} ({cor['conversions_delta']:+.1f} conv.).",
+        f"<b>Customer Protection Impact:</b> {cor['leads_protected_or_paused']:,} records protected/paused under simulated consent, grievance, review, and contact limits (applied equally across all three strategies).",
         body_s,
     ))
 
