@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { ChevronDown, ChevronRight, Download, RotateCcw, ShieldCheck } from 'lucide-react'
+import { ChevronDown, ChevronLeft, ChevronRight, Download, RotateCcw, ShieldCheck } from 'lucide-react'
 import { EChart } from '../components/EChart'
 import { MetricStat, PageLoader, Panel, Pill, ToggleSwitch } from '../components/UI'
 import { downloadReport, fetchJson, type OptimizePayload } from '../utils/api'
@@ -125,6 +125,8 @@ export const CampaignPlanner: React.FC = () => {
   const [showMoreCharts, setShowMoreCharts] = useState(false)
   const [planTab, setPlanTab] = useState<'selected' | 'excluded'>('selected')
   const [planFilter, setPlanFilter] = useState<'all' | 'ready' | 'review'>('all')
+  const [planPage, setPlanPage] = useState<number>(0)
+  const PLAN_PAGE_SIZE = 15
   const [res, setRes] = useState<any | null>(null)
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState<string | null>(null)
@@ -217,10 +219,38 @@ export const CampaignPlanner: React.FC = () => {
     }
   }, [res])
 
+  useEffect(() => {
+    setPlanPage(0)
+  }, [planTab, planFilter])
+
   const sensOpt = useMemo(() => {
     if (!res?.sensitivity_tornado?.length) return {}
     const rows = res.sensitivity_tornado
     const baseL = +(rows[0].base_inr / 1e5).toFixed(2)
+    // True diverging tornado centered on baseL:
+    // Downside interval = [min(downside, base), base] in rose, Upside = [base, max(upside, base)] in emerald.
+    const lowVals = rows.map((r: any, i: number) => [i, +(r.downside_inr / 1e5).toFixed(2), baseL])
+    const highVals = rows.map((r: any, i: number) => [i, baseL, +(r.upside_inr / 1e5).toFixed(2)])
+    const allVals = rows.flatMap((r: any) => [r.downside_inr / 1e5, r.upside_inr / 1e5, baseL])
+    const rawMin = Math.min(...allVals)
+    const rawMax = Math.max(...allVals)
+    const minX = Math.floor((rawMin - 1) / 5) * 5
+    const maxX = Math.ceil((rawMax + 1) / 5) * 5
+
+    const renderSeg = (color: string) => (params: any, api: any) => {
+      const yIdx = api.value(0)
+      const v0 = api.value(1)
+      const v1 = api.value(2)
+      const pStart = api.coord([Math.min(v0, v1), yIdx])
+      const pEnd = api.coord([Math.max(v0, v1), yIdx])
+      const barH = Math.min(18, api.size([0, 1])[1] * 0.56)
+      return {
+        type: 'rect',
+        shape: { x: pStart[0], y: pStart[1] - barH / 2, width: Math.max(1.5, pEnd[0] - pStart[0]), height: barH, r: 2 },
+        style: api.style({ fill: color }),
+      }
+    }
+
     return {
       tooltip: {
         trigger: 'axis',
@@ -230,13 +260,18 @@ export const CampaignPlanner: React.FC = () => {
         textStyle: { color: '#fff', fontSize: 12 },
         formatter: (params: any) => {
           const r = rows[params[0].dataIndex]
-          return `<b>${r.factor}</b><br/>Downside: <b>${fmtINR(r.downside_inr)}</b><br/>Base: <b>${fmtINR(r.base_inr)}</b><br/>Upside: <b>${fmtINR(r.upside_inr)}</b>`
+          return `<div style="font-weight:600;margin-bottom:4px">${r.factor}</div>
+            <div style="color:#fda4af">Downside: <b>${fmtINR(r.downside_inr)}</b></div>
+            <div>Base scenario: <b>${fmtINR(r.base_inr)}</b></div>
+            <div style="color:#6ee7b7">Upside: <b>${fmtINR(r.upside_inr)}</b></div>`
         },
       },
-      legend: { top: 0, left: 'center', itemWidth: 10, itemHeight: 10, textStyle: { fontSize: 11, color: '#475569' } },
+      legend: { top: 0, left: 'center', itemWidth: 12, itemHeight: 10, textStyle: { fontSize: 11, color: '#475569' } },
       grid: { top: 48, right: 24, bottom: 38, left: 205 },
       xAxis: {
         type: 'value',
+        min: minX,
+        max: maxX,
         splitNumber: 4,
         name: 'Net contribution (₹ lakh)',
         nameLocation: 'middle',
@@ -253,18 +288,26 @@ export const CampaignPlanner: React.FC = () => {
         axisTick: { show: false },
       },
       series: [
-        { name: 'Downside', type: 'bar', barGap: '-100%', barWidth: 14, data: rows.map((r: any) => +(r.downside_inr / 1e5).toFixed(2)), itemStyle: { color: '#FDA4AF', borderRadius: 2 } },
+        {
+          name: 'Downside',
+          type: 'custom',
+          renderItem: renderSeg('#E11D48'),
+          itemStyle: { color: '#E11D48' },
+          encode: { x: [1, 2], y: 0 },
+          data: lowVals,
+        },
         {
           name: 'Upside',
-          type: 'bar',
-          barWidth: 14,
-          data: rows.map((r: any) => +(r.upside_inr / 1e5).toFixed(2)),
-          itemStyle: { color: '#047857', opacity: 0.85, borderRadius: 2 },
+          type: 'custom',
+          renderItem: renderSeg('#047857'),
+          itemStyle: { color: '#047857' },
+          encode: { x: [1, 2], y: 0 },
+          data: highVals,
           markLine: {
             silent: true,
             symbol: 'none',
-            lineStyle: { color: '#0F172A', width: 1.5 },
-            label: { formatter: `Base ₹${baseL}L`, position: 'start', distance: 4, color: '#0F172A', fontSize: 10 },
+            lineStyle: { color: '#0F172A', width: 1.5, type: 'dashed' },
+            label: { formatter: `Base ₹${baseL.toFixed(2)}L`, position: 'start', distance: 6, color: '#0F172A', fontSize: 10, fontWeight: 600 },
             data: [{ xAxis: baseL }],
           },
         },
@@ -291,7 +334,7 @@ export const CampaignPlanner: React.FC = () => {
         type: 'bar',
         barWidth: 12,
         data: ex.map((e: any) => ({ value: e.count, itemStyle: { color: e.code.includes('CONSENT') || e.code.includes('STRESS') || e.code.includes('GRIEVANCE') ? '#D97706' : '#CBD5E1', borderRadius: [0, 3, 3, 0] } })),
-        label: { show: true, position: 'right', color: '#334155', fontSize: 11 },
+        label: { show: true, position: 'right', color: '#334155', fontSize: 11, formatter: (p: any) => fmtNum(p.value) },
       }],
     }
   }, [res])
@@ -361,10 +404,13 @@ export const CampaignPlanner: React.FC = () => {
 
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
           <NumField label="Deposit target" unit="₹ crore" scale={1e7} step={0.5} min={0} max={100} value={cfg.deposit_target_inr} onChange={(v) => setField('deposit_target_inr', v)} />
-          <NumField label="Campaign budget" unit="₹ lakh" scale={1e5} step={0.5} min={0} max={100} value={cfg.campaign_budget_inr} onChange={(v) => setField('campaign_budget_inr', v)} />
+          <NumField label="Campaign budget*" unit="₹ lakh" scale={1e5} step={0.5} min={0} max={100} value={cfg.campaign_budget_inr} onChange={(v) => setField('campaign_budget_inr', v)} />
           <NumField label="Relationship managers" unit="people" step={1} min={0} max={200} value={cfg.num_rms} onChange={(v) => setField('num_rms', Math.round(v))} />
           <NumField label="Working days" unit="days" step={1} min={0} max={60} value={cfg.working_days} onChange={(v) => setField('working_days', Math.round(v))} />
           <NumField label="Daily contacts / RM" unit="calls" step={1} min={0} max={100} value={cfg.contacts_per_day} onChange={(v) => setField('contacts_per_day', Math.round(v))} />
+        </div>
+        <div className="text-[11.5px] text-[#475569]">
+          *Campaign budget covers outreach and fixed setup costs only. Onboarding and servicing costs are tracked separately in Total spend (denominator of All-in ROI).
         </div>
 
         {/* Progressive disclosure: Financial Assumptions + Customer Protection */}
@@ -449,18 +495,18 @@ export const CampaignPlanner: React.FC = () => {
         <PageLoader label="Calculating campaign plan…" />
       ) : (
         <>
-          {/* Essential Outputs — Crisp flat horizontal strip above the fold */}
+          {/* Essential Outputs — single consistent primary All-in ROI metric */}
           <div className="grid grid-cols-2 gap-x-6 gap-y-5 border-y border-[#E5E7EB] py-5 sm:grid-cols-3 lg:grid-cols-6">
             <MetricStat label="Recommended contacts" value={fmtNum(opt.contacts_selected)} detail={`${cap.utilization_pct.toFixed(0)}% of ${fmtNum(cap.raw_rm_capacity)} capacity`} />
-            <MetricStat label="Expected subscriptions" value={fmtNum(opt.expected_conversions, 0)} detail={`Avg. ${fmtPct(opt.avg_predicted_prob)} likelihood`} />
-            <MetricStat label="Potential deposits" value={fmtINR(opt.expected_deposit_mobilization_inr)} detail={`Liability · over ${cfg.holding_period_years} yrs`} />
+            <MetricStat label="Expected subscriptions" value={fmtNum(opt.expected_conversions, 0)} detail={prot.review_used > 0 ? `Conditional · ${fmtNum(prot.review_used)} need review` : `Avg. ${fmtPct(opt.avg_predicted_prob)} likelihood`} />
+            <MetricStat label="Expected deposits" value={fmtINR(opt.expected_deposit_mobilization_inr)} detail={`Liability · over ${cfg.holding_period_years} yrs`} />
+            <MetricStat label="Campaign expenditure" value={fmtINR(opt.campaign_expenditure_inr)} detail={`Total spend ${fmtINR(opt.total_all_in_cost_inr)}`} />
             <MetricStat
               label={`Net contribution (${cfg.holding_period_years} yr)`}
               value={fmtINR(opt.estimated_contribution_inr)}
-              detail={opt.scenario_roi_pct !== null ? `ROI ${opt.scenario_roi_pct.toFixed(0)}% (${opt.annualized_roi_pct?.toFixed(0) ?? '—'}% ann.)` : 'No spend'}
+              detail={opt.primary_roi_pct !== null ? `All-in ROI ${opt.primary_roi_pct.toFixed(0)}%` : 'No spend'}
               tone={opt.estimated_contribution_inr >= 0 ? 'emerald' : 'rose'}
             />
-            <MetricStat label="Cost per subscription" value={fmtINR(opt.cost_per_conversion_inr, 'exact')} detail={`All-in ${fmtINR(opt.all_in_cost_per_conversion_inr, 'exact')}`} />
             <MetricStat
               label="Target status"
               value={opt.target_achieved ? 'On target' : 'Shortfall'}
@@ -469,20 +515,36 @@ export const CampaignPlanner: React.FC = () => {
             />
           </div>
 
-          {/* Dynamic Management Recommendation */}
-          <div className={`rounded-xl border px-6 py-4 flex flex-wrap items-start justify-between gap-4 ${
+          {/* Dynamic Management Recommendation with live % resource savings + trade-off */}
+          <div className={`rounded-xl border px-6 py-4 space-y-2.5 ${
             opt.target_achieved
               ? 'border-emerald-200/80 bg-emerald-50/45'
               : 'border-amber-200/80 bg-amber-50/45'
           }`}>
-            <div className="max-w-4xl">
+            <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="text-[14.5px] font-semibold text-[#0F172A]">{res.recommendation.headline}</span>
+                <span className="text-[15px] font-semibold text-[#0F172A]">{res.recommendation.headline}</span>
                 <Pill tone={res.solver_proven_optimal ? 'emerald' : 'amber'}>{res.solver_label}</Pill>
               </div>
-              <p className="mt-1 text-[13px] leading-relaxed text-[#475569]">{res.recommendation.body}</p>
+              {res.savings_vs_traditional?.contacts_saved > 0 && (
+                <div className="flex flex-wrap items-center gap-2 text-[12px] font-medium text-[#047857] tabular-nums">
+                  <Pill tone="emerald">
+                    {res.savings_vs_traditional.contacts_saved_pct?.toFixed(1)}% fewer calls vs. Traditional
+                  </Pill>
+                  <Pill tone="emerald">
+                    {res.savings_vs_traditional.campaign_spend_saved_pct?.toFixed(1)}% lower campaign spend
+                  </Pill>
+                </div>
+              )}
             </div>
-            <div className="text-[11.5px] text-[#64748B] shrink-0">{res.prob_mode_note}</div>
+            <p className="text-[13px] leading-relaxed text-[#334155]">{res.recommendation.body}</p>
+            {res.recommendation.tradeoff && (
+              <p className="text-[12.5px] leading-relaxed text-[#475569]">{res.recommendation.tradeoff}</p>
+            )}
+            <div className="flex flex-wrap items-center justify-between gap-2 text-[11.5px] text-[#475569]">
+              <span>{res.prob_mode_note}</span>
+              {res.recommendation.conditional_note && <span className="font-medium text-[#92400E]">{res.recommendation.conditional_note}</span>}
+            </div>
           </div>
 
           {/* Step 3: Fair 3-Strategy Comparison (all obey identical protection rules!) */}
@@ -498,9 +560,10 @@ export const CampaignPlanner: React.FC = () => {
                   <th className="px-3 py-2.5 text-right">Contacts</th>
                   <th className="px-3 py-2.5 text-right">Expected subs</th>
                   <th className="px-3 py-2.5 text-right">Deposits</th>
-                  <th className="px-3 py-2.5 text-right">Spend</th>
+                  <th className="px-3 py-2.5 text-right">Campaign spend</th>
+                  <th className="px-3 py-2.5 text-right">Total spend*</th>
                   <th className="px-3 py-2.5 text-right">Net contribution</th>
-                  <th className="px-6 py-2.5 text-right">ROI (all-in)*</th>
+                  <th className="px-6 py-2.5 text-right">All-in ROI*</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#F1F5F9]">
@@ -511,25 +574,26 @@ export const CampaignPlanner: React.FC = () => {
                     <tr key={k} className={best ? 'bg-emerald-50/40 font-medium' : ''}>
                       <td className="px-6 py-3">
                         <div className="font-semibold text-[#0F172A]">{s.label}</div>
-                        <div className="text-[11.5px] font-normal text-[#64748B]">{s.description}</div>
+                        <div className="text-[11.5px] font-normal text-[#475569]">{s.description}</div>
                       </td>
                       <td className="px-3 py-3 text-right tabular-nums text-[#334155]">{fmtNum(s.contacts_selected)}</td>
                       <td className="px-3 py-3 text-right tabular-nums text-[#334155]">{fmtNum(s.expected_conversions, 0)}</td>
                       <td className="px-3 py-3 text-right tabular-nums text-[#334155]">{fmtINR(s.expected_deposit_mobilization_inr)}</td>
-                      <td className="px-3 py-3 text-right tabular-nums text-[#64748B]">{fmtINR(s.campaign_expenditure_inr)}</td>
+                      <td className="px-3 py-3 text-right tabular-nums text-[#475569]">{fmtINR(s.campaign_expenditure_inr)}</td>
+                      <td className="px-3 py-3 text-right tabular-nums text-[#475569]">{fmtINR(s.total_all_in_cost_inr)}</td>
                       <td className={`px-3 py-3 text-right font-semibold tabular-nums ${s.estimated_contribution_inr >= 0 ? 'text-[#047857]' : 'text-[#BE123C]'}`}>
                         {fmtINR(s.estimated_contribution_inr)}
                       </td>
-                      <td className="px-6 py-3 text-right tabular-nums text-[#334155]">
-                        {s.scenario_roi_all_in_pct !== null ? `${s.scenario_roi_all_in_pct.toFixed(0)}%` : '—'}
+                      <td className="px-6 py-3 text-right tabular-nums text-[#0F172A] font-medium">
+                        {s.primary_roi_pct !== null ? `${s.primary_roi_pct.toFixed(0)}%` : '—'}
                       </td>
                     </tr>
                   )
                 })}
               </tbody>
             </table>
-            <div className="px-6 py-2.5 text-[11.5px] text-[#64748B] space-y-1">
-              <div>*All-in ROI divides net contribution over the {cfg.holding_period_years}-year holding period by total campaign spend plus onboarding costs. Deposits are balance-sheet liabilities, not profit.</div>
+            <div className="px-6 py-2.5 text-[11.5px] text-[#475569] space-y-1">
+              <div>*Total spend = Campaign spend (outreach + fixed setup) + expected onboarding &amp; servicing. All-in ROI = Net contribution ÷ Total spend over {cfg.holding_period_years} years. Deposits are balance-sheet liabilities, not profit.</div>
               {res.uniform_equivalence_note && <div>{res.uniform_equivalence_note}</div>}
             </div>
           </Panel>
@@ -559,8 +623,7 @@ export const CampaignPlanner: React.FC = () => {
               <div>
                 <div className="text-[14px] font-semibold text-[#0F172A]">Customer Protection Impact</div>
                 <p className="mt-0.5 text-[12.5px] text-[#475569]">
-                  <b>{fmtNum(prot.eligible_pool)}</b> of {fmtNum(prot.total_pool)} records are eligible under active protection rules;{' '}
-                  <b>{fmtNum(prot.leads_protected_or_paused)}</b> are held or paused, and <b>{fmtNum(prot.review_used)}</b> selected prospects route through manual review.
+                  <b>{fmtNum(cap.ready_eligible_pool)}</b> ready (simulated) · <b>{fmtNum(prot.review_flagged_eligible)}</b> require manual review (<b>{fmtNum(prot.review_used)}</b> included conditionally) · <b>{fmtNum(prot.leads_protected_or_paused)}</b> blocked by protection rules.
                 </p>
               </div>
             </div>
@@ -613,7 +676,7 @@ export const CampaignPlanner: React.FC = () => {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#F1F5F9]">
-                  {filteredSelected.slice(0, 20).map((r: any) => (
+                  {filteredSelected.slice(planPage * PLAN_PAGE_SIZE, (planPage + 1) * PLAN_PAGE_SIZE).map((r: any) => (
                     <tr key={r.row_id} className="hover:bg-[#F8FAFC]">
                       <td className="px-6 py-2.5 font-medium tabular-nums text-[#0F172A]">#{r.row_id}</td>
                       <td className="px-3 py-2.5 text-[#334155]">{r.segment}</td>
@@ -621,7 +684,7 @@ export const CampaignPlanner: React.FC = () => {
                       <td className="px-3 py-2.5 text-right font-semibold tabular-nums text-[#0F172A]">{fmtPct(r.prob_used, 1)}</td>
                       <td className="px-3 py-2.5 text-right tabular-nums text-[#047857]">{fmtINR(r.expected_contribution_inr, 'exact')}</td>
                       <td className="px-6 py-2.5 text-right">
-                        {r.requires_review ? <Pill tone="amber">Needs review</Pill> : <Pill tone="emerald">Ready (scenario)</Pill>}
+                        {r.requires_review ? <Pill tone="amber">Manual review</Pill> : <Pill tone="emerald">Ready (sim.)</Pill>}
                       </td>
                     </tr>
                   ))}
@@ -639,7 +702,7 @@ export const CampaignPlanner: React.FC = () => {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#F1F5F9]">
-                  {res.excluded_high_score_preview.slice(0, 20).map((r: any) => (
+                  {res.excluded_high_score_preview.slice(planPage * PLAN_PAGE_SIZE, (planPage + 1) * PLAN_PAGE_SIZE).map((r: any) => (
                     <tr key={r.row_id} className="hover:bg-[#F8FAFC]">
                       <td className="px-6 py-2.5 font-medium tabular-nums text-[#0F172A]">#{r.row_id}</td>
                       <td className="px-3 py-2.5 text-[#334155]">{r.segment}</td>
@@ -651,6 +714,27 @@ export const CampaignPlanner: React.FC = () => {
                 </tbody>
               </table>
             )}
+            {(() => {
+              const total = planTab === 'selected' ? filteredSelected.length : res.excluded_high_score_preview.length
+              const pages = Math.max(1, Math.ceil(total / PLAN_PAGE_SIZE))
+              if (pages <= 1) return null
+              return (
+                <div className="flex items-center justify-between border-t border-[#F1F5F9] px-6 py-2.5 text-[12px] text-[#475569]">
+                  <span className="tabular-nums">
+                    Showing {planPage * PLAN_PAGE_SIZE + 1}–{Math.min(total, (planPage + 1) * PLAN_PAGE_SIZE)} of {total} preview rows
+                  </span>
+                  <div className="flex items-center gap-2">
+                    <button disabled={planPage === 0} onClick={() => setPlanPage((p) => Math.max(0, p - 1))} className="inline-flex items-center gap-1 rounded-lg border border-[#E5E7EB] bg-white px-2.5 py-1 hover:bg-[#F8FAFC] disabled:opacity-40 cursor-pointer">
+                      <ChevronLeft className="h-3.5 w-3.5" /> Prev
+                    </button>
+                    <span className="tabular-nums">{planPage + 1} / {pages}</span>
+                    <button disabled={planPage + 1 >= pages} onClick={() => setPlanPage((p) => Math.min(pages - 1, p + 1))} className="inline-flex items-center gap-1 rounded-lg border border-[#E5E7EB] bg-white px-2.5 py-1 hover:bg-[#F8FAFC] disabled:opacity-40 cursor-pointer">
+                      Next <ChevronRight className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                </div>
+              )
+            })()}
           </Panel>
         </>
       )}
