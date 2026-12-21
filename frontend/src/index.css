@@ -1,44 +1,40 @@
 @import "tailwindcss";
 
 @theme {
+  --font-display: "Plus Jakarta Sans", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  /* Bank360 warm architectural palette */
-  --color-ink: #111816;
-  --color-ink-2: #3d4440;
-  --color-ink-muted: #5c635f;
-  --color-ink-faint: #7b827d;
-
-  --color-canvas: #f7f7f5;
-  --color-rail: #f1f0eb;
+  --color-rail: #0c1118;
+  --color-rail-line: #1c2430;
+  --color-ink: #0d1117;
+  --color-ink-2: #344054;
+  --color-ink-muted: #5a6577;
+  --color-canvas: #f5f6f8;
   --color-surface: #ffffff;
-  --color-tray: #f3f2ed;
-
-  --color-line: #e4e2da;
-  --color-line-subtle: #edebe4;
-
-  --color-pine: #0b5d47;
-  --color-pine-hover: #084736;
-  --color-pine-soft: #eaf3ef;
-  --color-pine-ring: #b9d7cb;
-
-  --color-amber-ink: #92400e;
-  --color-amber-soft: #fef6e7;
-  --color-rose-ink: #9f1239;
-  --color-rose-soft: #fdf2f4;
+  --color-line: #e4e7ec;
+  --color-line-subtle: #eff1f5;
+  --color-accent: #065f46;
+  --color-accent-bright: #10b981;
+  --color-accent-soft: #ecfdf5;
 }
 
 @layer base {
   html,
   body {
     font-family: var(--font-sans);
-    background-color: #f7f7f5;
-    color: #111816;
+    background-color: #f5f6f8;
+    color: #0d1117;
     margin: 0;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
   }
 
   button,
@@ -48,7 +44,7 @@
   }
 
   :focus-visible {
-    outline: 2px solid #0b5d47;
+    outline: 2px solid #065f46;
     outline-offset: 2px;
   }
 
@@ -62,7 +58,6 @@
   }
 }
 
-/* Hairline scrollbars */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -71,14 +66,13 @@
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: #cfcdc4;
+  background: #d0d5dd;
   border-radius: 999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #aba89c;
+  background: #98a2b3;
 }
 
-/* Remove number spinner arrows for clean financial inputs */
 input[type="number"]::-webkit-inner-spin-button,
 input[type="number"]::-webkit-outer-spin-button {
   -webkit-appearance: none;

@@ -53,27 +53,27 @@ export default function App() {
   const ready = overview && customers && sales && markets && policy
 
   return (
-    <div className="min-h-screen flex bg-[#F7F7F5] text-[#111816]">
-      {/* Warm architectural rail — calm, memorable, zero heavy boxes */}
+    <div className="min-h-screen flex bg-[#F5F6F8] text-[#0D1117]">
+      {/* Distinctive Obsidian Rail — Mercury / Bloomberg / Linear aesthetic */}
       <aside
-        className={`fixed inset-y-0 left-0 z-40 w-[224px] shrink-0 border-r border-[#E4E2DA] bg-[#F1F0EB] flex flex-col transition-transform lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-40 w-[214px] shrink-0 border-r border-[#1C2430] bg-[#0C1118] text-white flex flex-col transition-transform duration-200 lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 ${
           mobileOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
-        <div className="flex items-center justify-between px-5 pt-6 pb-5">
+        <div className="flex items-center justify-between px-4 pt-5 pb-5">
           <button onClick={() => setTab('overview')} className="flex items-center gap-2.5 cursor-pointer group">
-            <Bank360Mark className="h-7 w-7 transition-transform group-hover:scale-[1.03]" />
+            <Bank360Mark className="h-7 w-7" />
             <div className="text-left leading-none">
-              <div className="text-[16px] font-semibold tracking-[-0.03em] text-[#111816]">Bank360</div>
-              <div className="mt-0.5 text-[10.5px] font-medium text-[#5C635F]">Campaign &amp; Market Desk</div>
+              <div className="font-display text-[15.5px] font-semibold tracking-[-0.025em] text-white">Bank360</div>
+              <div className="mt-1 text-[10px] font-medium tracking-[0.04em] text-[#7D8A9C]">DECISION DESK</div>
             </div>
           </button>
-          <button onClick={() => setMobileOpen(false)} className="lg:hidden rounded p-1 text-[#5C635F] hover:text-[#111816]">
+          <button onClick={() => setMobileOpen(false)} className="lg:hidden rounded p-1 text-[#8B95A5] hover:text-white">
             <X className="h-5 w-5" />
           </button>
         </div>
 
-        <nav className="flex-1 px-3 py-1 space-y-0.5">
+        <nav className="flex-1 px-2.5 py-1 space-y-0.5">
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon
             const active = tab === item.id
@@ -84,53 +84,52 @@ export default function App() {
                   setTab(item.id)
                   setMobileOpen(false)
                 }}
-                className={`relative flex w-full items-center gap-2.5 rounded-md px-3 py-2 text-[13.5px] transition cursor-pointer ${
+                className={`relative flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-[13px] transition duration-150 cursor-pointer ${
                   active
-                    ? 'bg-white text-[#111816] font-semibold shadow-[0_1px_2px_rgba(17,24,22,0.05)] ring-1 ring-[#E4E2DA]'
-                    : 'text-[#525854] font-medium hover:bg-[#E9E7E0]/70 hover:text-[#111816]'
+                    ? 'bg-white/[0.09] text-white font-medium'
+                    : 'text-[#94A0B2] font-normal hover:bg-white/[0.05] hover:text-[#E2E8F0]'
                 }`}
               >
-                {active && <span className="absolute left-0 top-1.5 bottom-1.5 w-[2.5px] rounded-r bg-[#0B5D47]" />}
-                <Icon className={`h-4 w-4 shrink-0 ${active ? 'text-[#0B5D47]' : 'text-[#7B827D]'}`} />
+                {active && <span className="absolute left-0 top-2 bottom-2 w-[2.5px] rounded-r bg-[#10B981]" />}
+                <Icon className={`h-4 w-4 shrink-0 ${active ? 'text-[#34D399]' : 'text-[#64748B]'}`} />
                 <span>{item.label}</span>
               </button>
             )
           })}
         </nav>
 
-        <div className="border-t border-[#E4E2DA] px-3 py-3.5">
+        <div className="border-t border-[#1C2430] px-2.5 py-3.5">
           <button
             onClick={() => setMethodOpen(true)}
-            className="flex w-full items-center gap-2.5 rounded-md px-3 py-2 text-[12.5px] font-medium text-[#525854] transition hover:bg-[#E9E7E0]/70 hover:text-[#111816] cursor-pointer"
+            className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-[12px] font-medium text-[#94A0B2] transition hover:bg-white/[0.05] hover:text-white cursor-pointer"
           >
-            <BookOpen className="h-4 w-4 text-[#7B827D]" />
+            <BookOpen className="h-3.5 w-3.5 text-[#64748B]" />
             Data &amp; Methodology
           </button>
-          <p className="mt-2 px-3 text-[11px] leading-snug text-[#7B827D]">
+          <p className="mt-2 px-3 text-[10.5px] leading-snug text-[#5C687A]">
             Independent research tool using public data. Not affiliated with any bank.
           </p>
         </div>
       </aside>
 
-      {/* Main Content */}
+      {/* Crisp Gallery-White Working Canvas */}
       <div className="flex-1 min-w-0 flex flex-col">
-        {/* Mobile header only */}
-        <div className="lg:hidden sticky top-0 z-30 flex items-center justify-between border-b border-[#E4E2DA] bg-[#F1F0EB] px-4 py-3">
+        <div className="lg:hidden sticky top-0 z-30 flex items-center justify-between border-b border-[#1C2430] bg-[#0C1118] px-4 py-3 text-white">
           <div className="flex items-center gap-2.5">
-            <button onClick={() => setMobileOpen(true)} className="rounded p-1 text-[#3D4440] hover:bg-[#E4E2DA]">
+            <button onClick={() => setMobileOpen(true)} className="rounded p-1 text-[#94A0B2] hover:text-white">
               <Menu className="h-5 w-5" />
             </button>
             <Bank360Mark className="h-6 w-6" />
-            <span className="text-[15px] font-semibold tracking-[-0.02em] text-[#111816]">Bank360</span>
+            <span className="font-display text-[15px] font-semibold tracking-[-0.02em]">Bank360</span>
           </div>
-          <button onClick={() => setMethodOpen(true)} className="text-[12px] font-medium text-[#5C635F]">
+          <button onClick={() => setMethodOpen(true)} className="text-[12px] font-medium text-[#94A0B2]">
             Sources
           </button>
         </div>
 
-        <main className="flex-1 w-full max-w-[1380px] mx-auto px-6 py-7 lg:px-10 lg:py-8">
+        <main className="flex-1 w-full max-w-[1440px] mx-auto px-5 py-6 lg:px-8 lg:py-6">
           {error && (
-            <div className="mb-6 rounded-lg border border-rose-200 bg-rose-50 p-4 text-[13px] text-rose-800">
+            <div className="mb-5 rounded-xl border border-rose-200 bg-rose-50 p-4 text-[13px] text-rose-800">
               Unable to reach Bank360 API: {error}
             </div>
           )}
