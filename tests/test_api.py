@@ -17,6 +17,8 @@ def test_core_get_endpoints() -> None:
 
     ci = client.get("/api/customer-intelligence").json()
     assert len(ci["segments"]) == 6
+    assert "segment_campaign_fatigue" in ci
+    assert ci["segment_campaign_fatigue"]["Higher-Balance Savers"][0]["conversion_rate"] > 0.20
 
     sm = client.get("/api/sales-intelligence").json()
     assert "non_demographic" in {m["feature_set"] for m in sm["model_comparison"]}
@@ -102,6 +104,15 @@ def test_default_planner_savings_and_single_roi_reconcile() -> None:
     d_dep = client.post("/api/optimize", json={"objective": "max_deposits"}).json()
     assert d_dep["objective"] == "max_deposits"
     assert d_dep["strategies"]["responsible_optimal"]["expected_deposit_mobilization_inr"] >= opt["expected_deposit_mobilization_inr"] - 0.01
+
+    # Verify exact minimum manual reviews needed & infeasible summary
+    assert data["resilience"]["conditional_review_opportunity"]["min_reviews_needed_to_meet_target"] == 64
+    d_inf = client.post("/api/optimize", json={"objective": "min_cost_target", "deposit_target_inr": 200_000_000}).json()
+    assert d_inf["solver_feasible"] is False
+    inf_s = d_inf["infeasible_summary"]
+    assert inf_s["max_achievable_current_constraints_inr"] < inf_s["eligible_pool_ceiling_inr"]
+    assert inf_s["shortfall_current_constraints_inr"] > 0
+    assert inf_s["best_feasible_alternative"]["contacts_selected"] > 0
 
 
 def test_invalid_inputs_rejected() -> None:

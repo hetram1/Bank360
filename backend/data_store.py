@@ -26,6 +26,23 @@ class Bank360Store:
         # Separate deterministically seeded HYPOTHETICAL policy overlay (never conflated with observed UCI data!)
         self.policy_overlay: pd.DataFrame = build_hypothetical_policy_overlay(self.holdout_leads, seed=2026)
 
+        # Compute exact per-segment contact-attempt curves from full segmented dataset (never conflated with overall!)
+        seg_df = pd.read_parquet(DATA_PROCESSED / "bank_full_segmented.parquet", columns=["segment", "campaign_band", "target"])
+        band_order = [b["campaign_band"] for b in self.customer_intelligence["campaign_fatigue"]]
+        seg_fatigue: dict[str, list[dict[str, Any]]] = {}
+        for seg_name, grp in seg_df.groupby("segment"):
+            rows = []
+            for band in band_order:
+                sub = grp[grp["campaign_band"] == band]
+                cnt = int(len(sub))
+                rows.append({
+                    "campaign_band": band,
+                    "records": cnt,
+                    "conversion_rate": round(float(sub["target"].mean()), 4) if cnt > 0 else None,
+                })
+            seg_fatigue[str(seg_name)] = rows
+        self.customer_intelligence["segment_campaign_fatigue"] = seg_fatigue
+
         # Precompute quick searchable metadata
         self.segments_list: list[str] = [s["segment"] for s in self.customer_intelligence["segments"]]
         self.jobs_list: list[str] = sorted(self.holdout_leads["job"].unique().tolist())

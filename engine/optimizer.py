@@ -789,6 +789,15 @@ def _compute_target_resilience(
     cond_dep_inr = exp_dep - ready_subset_sum["expected_deposit_mobilization_inr"]
     cond_contrib_inr = active_summary["estimated_contribution_inr"] - ready_subset_sum["estimated_contribution_inr"]
 
+    # Exact minimum number of top-deposit review prospects in active_sel needed to bridge any ready-only shortfall
+    min_reviews_needed: int | None = None
+    ready_gap = target - ready_subset_sum["expected_deposit_mobilization_inr"]
+    if target > 0 and rev_count > 0 and ready_gap > 1e-2:
+        rev_deps = np.sort(econ_base["expected_deposit_inr"][rev_in_active])[::-1]
+        hit = np.flatnonzero(np.cumsum(rev_deps) >= ready_gap - 1e-2)
+        if len(hit) > 0:
+            min_reviews_needed = int(hit[0]) + 1
+
     # Deterministic downside evaluations directly on the selected portfolio
     fin_conv_dn = FinancialAssumptions(**{**fin.__dict__, "conversion_multiplier": max(0.0, fin.conversion_multiplier * 0.85)})
     econ_conv_dn = lead_unit_economics(probs, balances, segments, fin_conv_dn)
@@ -808,11 +817,18 @@ def _compute_target_resilience(
         reason = f"Current plan reaches {_fmt_inr_prose(exp_dep)}, short of {_fmt_inr_prose(target)} by {_fmt_inr_prose(gap)}."
     elif rev_count > 0 and not ready_subset_sum["target_achieved"]:
         status_code, label = "conditional_on_review", "Conditional on review"
-        reason = (
-            f"Excluding {rev_count:,} manual-review prospects drops this plan to "
-            f"{_fmt_inr_prose(ready_subset_sum['expected_deposit_mobilization_inr'])} "
-            f"({_fmt_inr_prose(target - ready_subset_sum['expected_deposit_mobilization_inr'])} below target)."
-        )
+        short_amt = target - ready_subset_sum["expected_deposit_mobilization_inr"]
+        if min_reviews_needed is not None and min_reviews_needed < rev_count:
+            reason = (
+                f"Without manual-review leads this plan reaches {_fmt_inr_prose(ready_subset_sum['expected_deposit_mobilization_inr'])} "
+                f"({_fmt_inr_prose(short_amt)} short). At least {min_reviews_needed:,} of {rev_count:,} flagged prospects "
+                f"(top expected deposits) must clear to reach target."
+            )
+        else:
+            reason = (
+                f"Without manual-review leads this plan reaches {_fmt_inr_prose(ready_subset_sum['expected_deposit_mobilization_inr'])} "
+                f"({_fmt_inr_prose(short_amt)} short). All {rev_count:,} flagged prospects add {_fmt_inr_prose(cond_dep_inr)}."
+            )
     elif (headroom_pct is not None and headroom_pct < 10.0) or not dn_conv["target_achieved"]:
         status_code, label = "at_risk", "Target at risk"
         reason = (
@@ -849,6 +865,7 @@ def _compute_target_resilience(
         },
         "conditional_review_opportunity": {
             "review_contacts": rev_count,
+            "min_reviews_needed_to_meet_target": min_reviews_needed,
             "additional_deposits_inr": round(cond_dep_inr, 2),
             "additional_contribution_inr": round(cond_contrib_inr, 2),
         },
@@ -894,7 +911,12 @@ def _build_action_highlights(
     elif active_sum["contacts_selected"] == 0:
         headline = "No outreach selected under current limits or economics."
     elif resilience["status_code"] == "conditional_on_review":
-        headline = f"{OBJECTIVE_META[active_obj]['short_label']} meets target only if manual reviews clear."
+        min_r = resilience["conditional_review_opportunity"].get("min_reviews_needed_to_meet_target")
+        tot_r = resilience["conditional_review_opportunity"]["review_contacts"]
+        if min_r is not None and min_r < tot_r:
+            headline = f"{OBJECTIVE_META[active_obj]['short_label']} needs at least {min_r:,} of {tot_r:,} reviews to clear."
+        else:
+            headline = f"{OBJECTIVE_META[active_obj]['short_label']} relies on conditional manual-review prospects."
     elif resilience["status_code"] == "at_risk":
         headline = f"{OBJECTIVE_META[active_obj]['short_label']} sits close to target ({resilience['headroom_pct']:+.1f}% headroom)."
     elif target_ok:
@@ -1074,6 +1096,38 @@ def optimize_campaign(
         if not meta_min["feasible"] or (ops.deposit_target_inr > 0 and not s_active["target_achieved"])
         else []
     )
+
+    infeasible_summary: dict[str, Any] | None = None
+    if ops.deposit_target_inr > 0 and (not meta_min["feasible"] or not s_active["target_achieved"]):
+        sel_pool_max, _ = _solve_max_linear(
+            econ["expected_deposit_inr"], econ["outreach_cost_inr"],
+            pol["eligible"], pol["requires_review"], int(len(leads_df)),
+            float(econ["outreach_cost_inr"].sum()) + 1.0, review_cap, skip_nonpositive=True,
+        )
+        pool_ceiling = float(econ["expected_deposit_inr"][sel_pool_max].sum())
+        max_curr = float(s_md["expected_deposit_mobilization_inr"])
+        infeasible_summary = {
+            "requested_target_inr": round(ops.deposit_target_inr, 2),
+            "max_achievable_current_constraints_inr": round(max_curr, 2),
+            "eligible_pool_ceiling_inr": round(pool_ceiling, 2),
+            "shortfall_current_constraints_inr": round(max(0.0, ops.deposit_target_inr - max_curr), 2),
+            "shortfall_pool_ceiling_inr": round(max(0.0, ops.deposit_target_inr - pool_ceiling), 2),
+            "binding_constraint": (
+                infeas_blockers[0]
+                if infeas_blockers
+                else f"Current capacity and budget limit deposits to {_fmt_inr_prose(max_curr)}."
+            ),
+            "best_feasible_alternative": {
+                "id": "max_deposits",
+                "label": "Max Deposits",
+                "contacts_selected": s_md["contacts_selected"],
+                "expected_deposit_mobilization_inr": s_md["expected_deposit_mobilization_inr"],
+                "total_all_in_cost_inr": s_md["total_all_in_cost_inr"],
+                "campaign_expenditure_inr": s_md["campaign_expenditure_inr"],
+                "estimated_contribution_inr": s_md["estimated_contribution_inr"],
+                "primary_roi_pct": s_md["primary_roi_pct"],
+            },
+        }
 
     rev_used = int((sel_active & pol["requires_review"]).sum())
     if can_launch:
@@ -1326,6 +1380,7 @@ def optimize_campaign(
         "recommendation": rec,
         "resilience": resilience,
         "infeasibility_blockers": infeas_blockers,
+        "infeasible_summary": infeasible_summary,
         "savings_vs_traditional": savings_vs_traditional,
         "savings_vs_targeted": savings_vs_targeted,
         "capacity": {
