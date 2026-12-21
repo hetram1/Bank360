@@ -25,6 +25,7 @@ Direct automated fetching of `rbidocs.rbi.org.in` triggered a bot challenge gate
 - **Table 3.1 (`economic_survey_tab3_1.xlsx`):** Scheduled Commercial Banks — Outstanding Sources & Uses (end-March FY2011-12 to FY2024-25; ₹ lakh crore; RBI Form 'A' Section 42(2) return). December 15, 2025 interim snapshot is displayed separately and never mixed into annual YoY comparisons.
 - **Table 3.2 (`economic_survey_tab3_2.xlsx`):** Deployment of Gross Bank Credit by Major Sectors (FY2015-16 to FY2024-25; ₹ lakh crore; RBI SIBC return). Includes footnote caveat on non-bank merger (post-July 2023) and May 2024 gold-loan reclassification.
 - **Table 3.3 (`economic_survey_tab3_3.xlsx`):** State-wise Deposit and Bank Credit of Scheduled Commercial Banks (end-March 2020 to end-March 2025; ₹ crore; RBI BSR 1 & 2 Annual; place of sanction; deposits exclude inter-bank deposits; Dadra & Nagar Haveli includes Daman & Diu from 2020 onwards).
+- **State Boundary GeoJSON (`frontend/src/data/india_states.json`):** Simplified from Data{Meet} India community `maps/States/Admin2.shp` (MIT License / CC BY 4.0, https://github.com/datameet/maps), covering all 36 current Indian states and union territories including Ladakh, Jammu & Kashmir, and Dadra & Nagar Haveli and Daman & Diu.
 - **Retrieval Date:** 2026-12-20
 - **Boundary:** Aggregate state/regional data identify areas for further market research only — never linked to Portuguese customer records or claimed to prove branch profitability.
 
